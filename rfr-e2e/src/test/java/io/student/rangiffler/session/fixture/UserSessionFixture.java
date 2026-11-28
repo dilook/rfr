@@ -20,7 +20,8 @@ public final class UserSessionFixture implements SessionFixture<UserSession> {
 
   @Override
   public UserSession session() {
-    return new UserSession(origin.session().page(), user);
+    GuestSession session = origin.session();
+    return new UserSession(session.page(), user, session.stubs());
   }
 
   @Override
