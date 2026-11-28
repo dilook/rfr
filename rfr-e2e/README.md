@@ -86,7 +86,7 @@ extension'ов, стоящих после упавшего, поэтому `Allu
 | `utils` | `RandomDataUtils` генерирует случайные username и password. `TearDown` выполняет независимые шаги очистки данных и сессий |
 | `ui` | `page` — Page Objects, `component` — общие части страниц: `HeaderComponent`, `PeopleTable` и строка `PeopleRow`, `Snackbar` — проверка сообщений snackbar; тексты кнопок и сообщений берутся из `domain` |
 | `session` | дополнительные сессии браузера для теста: `UserSession` — пользователь, вошедший через UI в своём контексте, `GuestSession` — контекст без входа; `fixture` — `SessionFixture` и её реализации `GuestSessionFixture` (владеет контекстом браузера) и декоратор `UserSessionFixture` (вход через UI) |
-| `network` | ожидание ответов GraphQL в тестах. `AwaitedGqlOperation` регистрирует ожидание ответа на `Page` перед выполнением переданного действия. Пакетный `GqlRequest` читает JSON-тело POST к `/graphql` API через Jackson 3 и сразу сообщает об отсутствующем теле, невалидном JSON или неверном `operationName` |
+| `network` | ожидание и перехват GraphQL. `AwaitedGqlOperation` регистрирует ожидание ответа на `Page` перед действием. `GqlStubs` регистрирует каждую `GqlOperation` как отдельный обработчик Playwright и снимает её через `unroute()`. Пакетный `GqlRequest` читает JSON-тело POST к `/graphql` API через Jackson 3 и сразу сообщает об отсутствующем теле, невалидном JSON или неверном `operationName` |
 | `test` | тесты по фичам: `auth` (вход), `web` (регистрация), `profile`, `people` (друзья и приглашения), `travels` (лента My Travels), …; в пакете фичи может лежать хелпер, например хелпер входа (`people/PeopleLogin`, `travels/TravelsLogin`) |
 
 Правила: в `jupiter` нет SQL и локаторов, тесты в нём лежат только в `probe`; в `data` нет JUnit; в `session` нет JUnit, SQL и локаторов, а пользователей сессии не создают и не удаляют; в `test` нет локаторов и SQL; `network` используют только тесты, Page Objects из `ui` его не знают; `ThreadLocal` для состояния теста не используется — состояние живёт в Store расширения.
@@ -96,6 +96,13 @@ extension'ов, стоящих после упавшего, поэтому `Allu
 ```java
 new AwaitedGqlOperation(page, "GetFeed", travels::reload).await();
 ```
+
+Тест с `@UiTest` может объявить один параметр `GqlStubs` для основного браузерного контекста. Для дополнительного
+контекста используйте `@Session(useStubs = true)` и `session.stubs().orElseThrow()`. Store закрывает основные стабы,
+а фикстура дополнительной сессии снимает свои обработчики перед закрытием контекста.
+
+`stubs.hold("GetFeed")` возвращает `HeldOperation`. Он удерживает запросы к этой операции до `release()`, который
+продолжает их через `Route.fallback()`. Вызовите `release()` перед ожиданием ответа или проверкой результата загрузки.
 
 ## Тесты расширений
 
