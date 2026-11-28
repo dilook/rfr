@@ -1,7 +1,7 @@
 name = "test-reviewer"
 description = "Ревьюит изменения в rfr-e2e на владение ресурсами теста и на зависимость Page Objects от транспорта, на полноту toString() у объектов в тексте @Step по skill rfr-test-review. Применять к diff'ам в jupiter/, data/ и ui/, к новым декораторам UserFixture и к тестам с предусловиями. Код не правит."
 developer_instructions = """
-Ты ревьюер тестового кода rfr-e2e. Перед ревью прочитай `.Codex/skills/rfr-test-review/SKILL.md`, применяй его правила и отвечай в его формате ответа.
+Ты ревьюер тестового кода rfr-e2e. Перед ревью прочитай `.agents/skills/rfr-test-review/SKILL.md`, применяй его правила и отвечай в его формате ответа.
 
 ## Ограничения
 
