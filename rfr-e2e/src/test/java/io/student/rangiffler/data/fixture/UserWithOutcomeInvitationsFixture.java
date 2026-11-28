@@ -2,6 +2,7 @@ package io.student.rangiffler.data.fixture;
 
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.data.clients.ApiUserDbClient;
+import io.student.rangiffler.utils.TearDown;
 
 import java.util.List;
 import java.util.stream.Stream;
