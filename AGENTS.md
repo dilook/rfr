@@ -26,6 +26,10 @@ On conflict, the higher item wins:
 - Disable logging. Bound every wait with a timeout. Assume no Internet; use ephemeral ports.
 - Test concurrency; retry inherently flaky blocks.
 
+### Code
+
+- Prefer the clearer flow when a cheap, side-effect-free lookup can be repeated, such as checking for an annotation in a loop and reading its options where they are used. Pass or cache the result when sharing it improves clarity, preserves correctness, or avoids meaningful cost.
+
 ### Objects (OOP languages)
 - Follow Elegant Objects, SOLID, DDD, YAGNI, DRY; where they disagree, Elegant Objects wins.
 - Fail fast; never fail silently.
