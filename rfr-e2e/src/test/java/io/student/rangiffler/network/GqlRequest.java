@@ -11,21 +11,19 @@ import tools.jackson.databind.json.JsonMapper;
  * предикату все ответы страницы, поэтому isOperation() отвечает false для запроса не на /graphql API, а operationName()
  * и variables() на таком запросе падают.
  */
-public final class GqlRequest {
-
-  private static final JsonMapper MAPPER = JsonMapper.builder().build();
+final class GqlRequest {
 
   private final Request request;
 
-  public GqlRequest(Request request) {
+  GqlRequest(Request request) {
     this.request = request;
   }
 
-  public boolean isOperation(String name) {
+  boolean isOperation(String name) {
     return isGql() && operationName().equals(name);
   }
 
-  public String operationName() {
+  String operationName() {
     JsonNode name = body().path("operationName");
     if (!name.isString()) {
       throw new IllegalStateException("Запрос " + request.method() + " " + request.url() + " не содержит operationName GraphQL");
@@ -33,7 +31,7 @@ public final class GqlRequest {
     return name.stringValue();
   }
 
-  public JsonNode variables() {
+  JsonNode variables() {
     JsonNode variables = body().path("variables");
     if (!variables.isObject()) {
       throw new IllegalStateException("Запрос " + request.method() + " " + request.url() + " не содержит variables GraphQL");
@@ -54,7 +52,7 @@ public final class GqlRequest {
       throw new IllegalStateException("GraphQL-запрос " + request.method() + " " + request.url() + " пришёл без тела");
     }
     try {
-      return MAPPER.readTree(data);
+      return JsonMapper.shared().readTree(data);
     } catch (JacksonException e) {
       throw new IllegalStateException("Тело GraphQL-запроса " + request.method() + " " + request.url() + " не является JSON", e);
     }

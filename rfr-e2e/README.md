@@ -86,10 +86,16 @@ extension'ов, стоящих после упавшего, поэтому `Allu
 | `utils` | статические утилиты без состояния: `RandomDataUtils` — случайные username/password; сюда же будущие генераторы (описания фото и т.п.) |
 | `ui` | `page` — Page Objects, `component` — общие части страниц: `HeaderComponent`, `PeopleTable` и строка `PeopleRow`, `Snackbar` — проверка сообщений snackbar; тексты кнопок и сообщений берутся из `domain` |
 | `session` | дополнительные сессии браузера для теста: `UserSession` — пользователь, вошедший через UI в своём контексте, `GuestSession` — контекст без входа; `fixture` — `SessionFixture` и её реализации `GuestSessionFixture` (владеет контекстом браузера) и декоратор `UserSessionFixture` (вход через UI) |
-| `network` | сетевые запросы страницы для тестов: `GqlRequest` — GraphQL-запрос поверх `Request` Playwright, `isOperation(name)` отвечает, является ли запрос операцией `name` на `/graphql` API, и для любого другого запроса возвращает `false`, поэтому подходит предикатом `waitForResponse`; `operationName()` и `variables()` из JSON-тела через Jackson 3 на запросе не к `/graphql` падают |
+| `network` | ожидание ответов GraphQL в тестах. `AwaitedGqlOperation` регистрирует ожидание ответа на `Page` перед выполнением переданного действия. Пакетный `GqlRequest` оборачивает `Request` Playwright, фильтрует запросы по адресу `/graphql` API и читает `operationName` и `variables` из JSON-тела через Jackson 3 |
 | `test` | тесты по фичам: `auth` (вход), `web` (регистрация), `profile`, `people` (друзья и приглашения), `travels` (лента My Travels), …; в пакете фичи может лежать хелпер, например хелпер входа (`people/PeopleLogin`, `travels/TravelsLogin`) |
 
 Правила: в `jupiter` нет SQL и локаторов, тесты в нём лежат только в `probe`; в `data` нет JUnit; в `session` нет JUnit, SQL и локаторов, а пользователей сессии не создают и не удаляют; в `test` нет локаторов и SQL; `network` используют только тесты, Page Objects из `ui` его не знают; `ThreadLocal` для состояния теста не используется — состояние живёт в Store расширения.
+
+В `PhotoDeleteTest` после уведомления об удалении фото тест перезагружает страницу и дожидается ответа на `GetFeed` перед проверкой ленты.
+
+```java
+new AwaitedGqlOperation(page, "GetFeed", travels::reload).await();
+```
 
 ## Тесты расширений
 

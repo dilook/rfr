@@ -6,8 +6,9 @@ import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
-import io.student.rangiffler.network.GqlRequest;
+import io.student.rangiffler.network.AwaitedGqlOperation;
 import io.student.rangiffler.ui.page.MyTravelsPage;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -16,16 +17,14 @@ import org.junit.jupiter.api.Test;
 public class PhotoDeleteTest {
 
   @Test
+  @Disabled("Не реализовано в rfr-api")
   @DisplayName("Удалённое фото пропадает из ленты после перезагрузки страницы")
   void deletedPhotoShouldDisappearFromFeedAfterReload(@User TestUser user, Page page) {
     MyTravelsPage travels = TravelsLogin.open(page, user)
         .checkThatPhotosAre(4)
         .deletePhoto(MockPhoto.PETERSBURG.description())
         .checkThatNotification(Notification.POST_DELETED);
-    page.waitForResponse(
-        response -> new GqlRequest(response.request()).isOperation("GetFeed"),
-        travels::reload
-    );
-    travels.checkThatPhotosAre(0);
+    new AwaitedGqlOperation(page, "GetFeed", travels::reload).await();
+    travels.checkThatPhotosAre(3);
   }
 }

@@ -33,7 +33,7 @@ On conflict, the higher item wins:
 - One primary constructor with assignments only; secondary constructors delegate to it.
 - Every class is final and immutable, with one to four attributes.
 - No -er names, utility classes, static methods, public static constants, getters, or setters.
-- Every public method is declared in an interface first; nothing else is public except constructors.
+- Declare public methods in an interface when there are multiple implementations. A sole implementation declares its public methods directly unless the language or framework requires an interface. Only methods and constructors are public.
 - Never pass or return null; convert nulls from external APIs at the boundary.
 - No type introspection, casting, or reflection.
 - Exception: constructs the language or framework requires (`main`, `equals`, JUnit static sources, test classes) — keep them minimal.
