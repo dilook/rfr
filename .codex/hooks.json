@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash '/Users/dusoltsev/IdeaProjects/rfr/.codex/hooks/compile.sh'",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.codex/hooks/compile.sh\"",
             "timeout": 180,
             "statusMessage": "Compiling the edited module"
           }
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash '/Users/dusoltsev/IdeaProjects/rfr/.codex/hooks/module-context.sh'",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.codex/hooks/module-context.sh\"",
             "timeout": 10
           }
         ]
@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash '/Users/dusoltsev/IdeaProjects/rfr/.codex/hooks/module-context.sh'",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.codex/hooks/module-context.sh\"",
             "timeout": 10
           }
         ]
@@ -40,7 +40,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 '/Users/dusoltsev/IdeaProjects/rfr/.codex/hooks/permissions.py'"
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/permissions.py\""
           }
         ]
       }
@@ -51,7 +51,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 '/Users/dusoltsev/IdeaProjects/rfr/.codex/hooks/permissions.py'"
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/permissions.py\""
           }
         ]
       }
