@@ -7,9 +7,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * GraphQL-запрос страницы поверх Request Playwright: operationName и variables из JSON-тела. waitForResponse показывает
- * предикату все ответы страницы, поэтому isOperation() отвечает false для запроса не на /graphql API, а operationName()
- * и variables() на таком запросе падают.
+ * Запрос Playwright с доступом к полям GraphQL. Предикат {@code isOperation()} отсекает посторонние запросы
+ * до разбора тела. Некорректный POST к GraphQL сразу прерывает ожидание или перехват.
  */
 final class GqlRequest {
 
@@ -40,7 +39,7 @@ final class GqlRequest {
   }
 
   private boolean isGql() {
-    return request.url().equals(TestConfig.apiUrl() + "/graphql");
+    return "POST".equals(request.method()) && request.url().equals(TestConfig.apiUrl() + "/graphql");
   }
 
   private JsonNode body() {
