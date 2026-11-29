@@ -17,6 +17,7 @@ frontend=false
 while IFS= read -r file; do
   [[ -n $file ]] || continue
   [[ $file == /* ]] || file="${cwd:-$root}/${file#./}"
+  file=$(python3 -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).resolve())' "$file")
   case "${file#"$root"/}" in
     rfr-api/src/main/*.java) task=:rfr-api:compileJava ;;
     rfr-auth/src/main/*.java) task=:rfr-auth:compileJava ;;
