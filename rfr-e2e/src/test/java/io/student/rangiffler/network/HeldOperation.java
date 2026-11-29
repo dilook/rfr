@@ -31,9 +31,10 @@ public final class HeldOperation implements GqlOperation {
   @Step("Возобновить GraphQL-операцию {this.name}")
   public void release() {
     released.set(true);
-    TearDown pending = new TearDown().withEach(routes, Route::fallback);
-    routes.clear();
-    pending.run();
+    new TearDown()
+        .withEach(routes, Route::fallback)
+        .with(routes::clear)
+        .run();
   }
 
   @Override
