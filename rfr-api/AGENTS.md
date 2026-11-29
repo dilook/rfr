@@ -29,7 +29,7 @@ GraphQL API на Spring for GraphQL, OAuth2 Resource Server, схема `rangiff
 
 ## Ключевые соглашения GraphQL
 
-- Java-типы (`User`, `Photo`, `Feed`, inputs…) генерирует DGS Codegen в `io.student.rangiffler.model.types` (`build/generated/sources/dgs-codegen`) — руками не писать. Источник — `rfr-api/src/main/resources/graphql/query.graphqls`. 
+- Java-типы (`User`, `Photo`, `Feed`, inputs…) генерирует DGS Codegen в `io.student.rangiffler.model.types` (`build/generated/sources/dgs-codegen`) — руками не писать. Источник — `rfr-api/src/main/resources/graphql/query.graphqls`.
 - `UserConnection`/`PhotoConnection` не описаны в схеме намеренно — Spring GraphQL строит Connection из `Page`/`Slice`. Маппинг задан в `typeMapping` блока `generateJava` в `rfr-api/build.gradle` (сейчас `Page<...>`; если сервисы отдают `Slice` — поменять там).
 - Методы `@SchemaMapping` никогда не вызывать явно.
 

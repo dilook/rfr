@@ -1,17 +1,17 @@
-package io.student.rangiffler.data.fixture;
+package io.student.rangiffler.utils;
 
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 /**
- * Шаги удаления тестовых данных: выполняются все, даже если часть упала, первая ошибка несёт остальные как suppressed.
+ * Независимые шаги очистки ресурсов выполняются даже после ошибки предыдущего шага.
  */
-final class TearDown implements Runnable {
+public final class TearDown implements Runnable {
 
   private final List<Runnable> steps;
 
-  TearDown() {
+  public TearDown() {
     this(List.of());
   }
 
@@ -19,11 +19,11 @@ final class TearDown implements Runnable {
     this.steps = steps;
   }
 
-  TearDown with(Runnable step) {
+  public TearDown with(Runnable step) {
     return new TearDown(Stream.concat(steps.stream(), Stream.of(step)).toList());
   }
 
-  <T> TearDown withEach(List<T> items, Consumer<T> step) {
+  public <T> TearDown withEach(List<T> items, Consumer<T> step) {
     return new TearDown(Stream.concat(steps.stream(), items.stream().<Runnable>map(item -> () -> step.accept(item))).toList());
   }
 

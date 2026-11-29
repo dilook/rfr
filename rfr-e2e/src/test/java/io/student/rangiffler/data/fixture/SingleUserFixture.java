@@ -3,6 +3,7 @@ package io.student.rangiffler.data.fixture;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.data.clients.ApiUserDbClient;
 import io.student.rangiffler.data.clients.AuthUserDbClient;
+import io.student.rangiffler.utils.TearDown;
 
 /**
  * Фикстура одного пользователя в БД rangiffler-auth и rangiffler-api.
