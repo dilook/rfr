@@ -62,7 +62,14 @@ public final class PeopleRow {
         () -> assertThat(row.getByRole(AriaRole.BUTTON)).hasText(
             status.actions().stream().map(PeopleAction::toString).toArray(String[]::new)
         ),
-        () -> assertThat(row.getByText("Waiting...", new Locator.GetByTextOptions().setExact(true))).hasCount(status.waiting() ? 1 : 0)
+        () -> {
+          Locator waiting = row.getByText("Waiting...", new Locator.GetByTextOptions().setExact(true));
+          if (status.waiting()) {
+            assertThat(waiting).isVisible();
+          } else {
+            assertThat(waiting).hasCount(0);
+          }
+        }
     );
     return this;
   }
