@@ -16,6 +16,7 @@ public final class PeopleTable {
 
   private final Page page;
   private final Locator rows;
+  private final Locator loader;
   private final Locator noPeopleMessage;
   private final Locator errorAlert;
 
@@ -23,12 +24,25 @@ public final class PeopleTable {
     this.page = page;
     Locator panel = page.getByRole(AriaRole.MAIN).getByRole(AriaRole.TABPANEL);
     this.rows = panel.getByTestId("people-row");
+    this.loader = panel.getByRole(AriaRole.PROGRESSBAR, new Locator.GetByRoleOptions().setName("Loading users").setExact(true));
     this.noPeopleMessage = panel.getByText("There are no users yet", new Locator.GetByTextOptions().setExact(true));
     this.errorAlert = panel.getByRole(AriaRole.ALERT);
   }
 
   public PeopleRow row(String username) {
     return new PeopleRow(rowOf(username), username);
+  }
+
+  @Step("Проверить, что виден индикатор загрузки таблицы людей")
+  public PeopleTable checkThatLoaderIsVisible() {
+    assertThat(loader).isVisible();
+    return this;
+  }
+
+  @Step("Проверить, что индикатор загрузки таблицы людей исчез")
+  public PeopleTable checkThatLoaderIsHidden() {
+    assertThat(loader).isHidden();
+    return this;
   }
 
   @Step("Проверить, что строки таблицы людей — ровно пользователи {usernames}")
