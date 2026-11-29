@@ -41,4 +41,9 @@ final class StubbedOperation implements GqlOperation {
       route.fallback();
     }
   }
+
+  @Override
+  public String toString() {
+    return name;
+  }
 }
