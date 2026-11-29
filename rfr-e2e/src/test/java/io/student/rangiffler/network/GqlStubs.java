@@ -33,6 +33,11 @@ public final class GqlStubs implements AutoCloseable {
     return operation;
   }
 
+  @Step("Вернуть ответ из ресурса {resource} для GraphQL-операции {name}")
+  public void shouldReturnBody(String name, String resource) {
+    add(new StubbedOperation(name, resource));
+  }
+
   @Override
   public void close() {
     new TearDown()

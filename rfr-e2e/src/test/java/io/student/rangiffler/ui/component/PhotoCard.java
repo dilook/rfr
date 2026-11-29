@@ -17,6 +17,12 @@ public final class PhotoCard {
     this.description = description;
   }
 
+  @Step("Проверить, что карточка фото {this.description} отсутствует в ленте")
+  public PhotoCard checkThatIsAbsent() {
+    assertThat(card).hasCount(0);
+    return this;
+  }
+
   @Step("Нажать like на карточке фото {this.description}")
   public PhotoCard clickLike() {
     button("like").click();

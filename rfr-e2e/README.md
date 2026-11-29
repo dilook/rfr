@@ -91,7 +91,10 @@ extension'ов, стоящих после упавшего, поэтому `Allu
 
 Правила: в `jupiter` нет SQL и локаторов, тесты в нём лежат только в `probe`; в `data` нет JUnit; в `session` нет JUnit, SQL и локаторов, а пользователей сессии не создают и не удаляют; в `test` нет локаторов и SQL; `network` используют только тесты, Page Objects из `ui` его не знают; `ThreadLocal` для состояния теста не используется — состояние живёт в Store расширения.
 
-В `PhotoDeleteTest` после уведомления об удалении фото тест перезагружает страницу и дожидается ответа на `GetFeed` перед проверкой ленты.
+В `PhotoDeleteTest` первые четыре фото приходят со стенда. Перед удалением Амстердама тест регистрирует
+`stubs.shouldReturnBody("GetFeed", "/graphql/feed-without-amsterdam.json")`.
+Теперь каждый `GetFeed` получает полный JSON-ответ из `src/test/resources`, а `DeletePhoto` уходит на стенд.
+После уведомления тест перезагружает страницу, дожидается ответа и проверяет, что осталось три фото и Амстердам исчез.
 
 ```java
 new AwaitedGqlOperation(page, "GetFeed", travels::reload).await();
