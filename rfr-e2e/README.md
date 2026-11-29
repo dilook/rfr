@@ -107,6 +107,9 @@ new AwaitedGqlOperation(page, "GetFeed", travels::reload).await();
 `stubs.hold("GetFeed")` возвращает `HeldOperation`. Он удерживает запросы к этой операции до `release()`, который
 продолжает их через `Route.fallback()`. Вызовите `release()` перед ожиданием ответа или проверкой результата загрузки.
 
+`stubs.error("GetFeed", GqlErrorType.NOT_FOUND, "Лента не найдена")` подменяет ответ указанной операции на HTTP 200
+с GraphQL-ошибкой. Сообщение попадает в `errors[].message`, тип — в `errors[].extensions.classification`.
+
 ## Тесты расширений
 
 Тест в `jupiter/probe` запускает вложенные классы-образцы через `EngineTestKit` и проверяет события запуска и состояние после
