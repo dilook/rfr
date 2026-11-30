@@ -5,12 +5,15 @@ import com.microsoft.playwright.Route;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 
 final class StubbedOperation implements GqlOperation {
 
+  private static final Map<String, byte[]> bodies = new ConcurrentHashMap<>();
+
   private final String name;
-  private final byte[] body;
 
   StubbedOperation(String name, String resource) {
     byte[] body;
@@ -27,7 +30,7 @@ final class StubbedOperation implements GqlOperation {
 
   StubbedOperation(String name, byte[] body) {
     this.name = Objects.requireNonNull(name);
-    this.body = body;
+    bodies.put(this.name, body);
   }
 
   @Override
@@ -36,7 +39,7 @@ final class StubbedOperation implements GqlOperation {
       route.fulfill(new Route.FulfillOptions()
           .setStatus(200)
           .setContentType("application/json")
-          .setBodyBytes(body));
+          .setBodyBytes(bodies.get(name)));
     } else {
       route.fallback();
     }
