@@ -25,7 +25,9 @@ public final class GqlStubs implements AutoCloseable {
   @Step("Зарегистрировать стаб GraphQL-операции {operation}")
   public void add(GqlOperation operation) {
     operations.add(Objects.requireNonNull(operation));
-    context.route(url, operation);
+    context.browser().contexts().forEach(target ->
+        target.route(url, operation)
+    );
   }
 
   @Step("Приостановить GraphQL-операцию {name}")
