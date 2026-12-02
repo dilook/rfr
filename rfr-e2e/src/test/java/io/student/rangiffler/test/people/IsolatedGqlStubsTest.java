@@ -40,7 +40,7 @@ public class IsolatedGqlStubsTest {
         .clickFriendsTab()
         .table()
         .checkThatRowsAre(List.of("gql_stub_friend"));
-    PeoplePage people = bob.openPeople();
+    PeoplePage people = bob.openPeople().clickAllPeopleTab();
     new AwaitedGqlOperation(bob.page(), "GetFriends", people::clickFriendsTab).await();
     people.table().checkThatIsEmpty();
   }
