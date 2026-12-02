@@ -38,9 +38,7 @@ Flyway-миграциями бэкендов текущего checkout'а и п�
 
 После любого прогона `AllureEnvironmentExtension` пишет `environment.properties` в каталог результатов Allure
 (`allure.results.directory`, по умолчанию `rfr-e2e/build/allure-results`): `frontUrl`, `authUrl`, `apiUrl`, `browser` и
-`headless` из `PlaywrightOptions`, `commit` и `authSchemaVersion`/`apiSchemaVersion` — текущие версии Flyway схем, или
-`unavailable`, если MySQL недоступна. Короткий хеш коммита передаёт Gradle свойством `rfr.commit` (`git rev-parse --short
-HEAD`), сам тест git не запускает. Файл пишется и после упавшей проверки стенда: JUnit не вызывает `beforeAll`
+`headless` из `PlaywrightOptions`, `commit` и `authSchemaVersion`/`apiSchemaVersion` — текущие версии Flyway схем, для прогона с классом под тегом `ui` (при недоступной MySQL — `unavailable`). Для прогона без UI-классов обе версии равны `none`. Короткий хеш коммита передаёт Gradle свойством `rfr.commit` (`git rev-parse --short HEAD`), сам тест git не запускает. Файл пишется и после упавшей проверки стенда: JUnit не вызывает `beforeAll`
 extension'ов, стоящих после упавшего, поэтому `AllureEnvironmentExtension` стоит в файле сервисов первой.
 
 ## Конфигурация
@@ -79,7 +77,7 @@ extension'ов, стоящих после упавшего, поэтому `Allu
 | Пакет | Что лежит |
 |---|---|
 | `config` | `TestConfig` — единственная точка чтения настроек |
-| `jupiter` | всё про JUnit: `annotation` (`@UiTest` — UI-тест: тег `ui`, `@UsePlaywright` с `PlaywrightOptions`, `BrowserTimeoutExtension` и `TraceExtension`; `@User` с `friends`, `incomeInvitations` и `outcomeInvitations`, `@StaticUser`, `@Session` — дополнительная сессия браузера на параметре `UserSession` с `@User` или `GuestSession`, `@ProbeTarget`), `extension` (`PlaywrightOptions` — опции браузера для `@UsePlaywright`; `BrowserTimeoutExtension` — тайм-ауты действий и переходов Playwright на контексте браузера теста, их же `configure()` задаёт контекстам сессий; `TraceExtension` — трасса каждого контекста браузера теста, сохраняется в `rfr.trace.dir` и прикладывается к Allure только у упавших тестов, трассы сессий запускает и останавливает `SessionExtension` через `TraceExtension.startTraceAndSaveToStore()` и `TraceExtension.stopTraceAndAttachToReport()`, и только у теста с подключённым `TraceExtension`; `UserExtension` — создаёт пользователя для каждого параметра с `@User` и отдаёт его по индексу параметра через `user()`, `UsersQueueExtension`; `SessionExtension` — создаёт сессии `@Session` в `beforeTestExecution` из браузера `@UsePlaywright`, с трассой каждого контекста при подключённом `TraceExtension`; `SuiteExtension` — extension уровня всего прогона, его исполняет `SuiteRun` из корневого Store; `AllureEnvironmentExtension` — окружение прогона в отчёте Allure, `StandReadinessExtension` — ожидание стенда и `StandSchemaExtension` — сверка схем БД с миграциями бэкендов, все подключены через ServiceLoader именно в этом порядке), `condition` (`ProbeTargetCondition` — класс-образец выполняется только из EngineTestKit), `probe` (`UserExtensionTest`, `UsersQueueExtensionTest`, `SuiteExtensionTest`, `StandReadinessExtensionTest`, `AllureEnvironmentExtensionTest`, `TraceExtensionTest`, `SessionExtensionTest` — тесты расширений через EngineTestKit; `MigrationDbClientTest` — сверка схемы на временной схеме MySQL) |
+| `jupiter` | всё про JUnit: `annotation` (`@UiTest` — UI-тест: тег `ui`, `@UsePlaywright` с `PlaywrightOptions`, `BrowserTimeoutExtension`, `TraceExtension` и `GqlStubsExtension`; `@User` с `friends`, `incomeInvitations` и `outcomeInvitations`, `@StaticUser`, `@Session` — дополнительная сессия браузера на параметре `UserSession` с `@User` или `GuestSession`, `@ProbeTarget`), `extension` (`PlaywrightOptions` — опции браузера для `@UsePlaywright`; `BrowserTimeoutExtension` — тайм-ауты действий и переходов Playwright на контексте браузера теста, их же `configure()` задаёт контекстам сессий; `TraceExtension` — трасса каждого контекста браузера теста, сохраняется в `rfr.trace.dir` и прикладывается к Allure только у упавших тестов, трассы сессий запускает и останавливает `SessionExtension` через `TraceExtension.startTraceAndSaveToStore()` и `TraceExtension.stopTraceAndAttachToReport()`, и только у теста с подключённым `TraceExtension`; `UserExtension` — создаёт пользователя для каждого параметра с `@User` и отдаёт его по индексу параметра через `user()`, `UsersQueueExtension`; `SessionExtension` — создаёт сессии `@Session` в `beforeTestExecution` из браузера `@UsePlaywright`, с трассой каждого контекста при подключённом `TraceExtension`; `SuiteExtension` — extension уровня всего прогона, его исполняет `SuiteRun` из корневого Store; `AllureEnvironmentExtension` — окружение прогона в отчёте Allure, `StandReadinessExtension` — ожидание стенда и `StandSchemaExtension` — сверка схем БД с миграциями бэкендов, все подключены через ServiceLoader именно в этом порядке), `condition` (`ProbeTargetCondition` — класс-образец выполняется только из EngineTestKit), `probe` (`UserExtensionTest`, `UsersQueueExtensionTest`, `SuiteExtensionTest`, `StandReadinessExtensionTest`, `AllureEnvironmentExtensionTest`, `TraceExtensionTest`, `SessionExtensionTest`, `GqlStubsExtensionTest` — тесты расширений через EngineTestKit; `MigrationDbClientTest` — сверка схемы на временной схеме MySQL) |
 | `data` | тестовые данные и их владельцы: `TestUser`, `UserRequest` — описание пользователя из `@User`, собирает цепочку `UserFixture`, `MockPhoto` — фото mock-ленты rfr-api с описанием, страной и признаком своего фото, которые тесты ленты передают в Page Objects вместо литералов; `fixture` — `UserFixture` и её реализации: `SingleUserFixture` и декораторы `UserWithFriendsFixture`, `UserWithIncomeInvitationsFixture`, `UserWithOutcomeInvitationsFixture`, `StaticUserFixture` — пользователь из общего пула, берётся из очереди и возвращается в неё; `clients` — `AuthUserDbClient`, `ApiUserDbClient`, `MigrationDbClient` — Flyway validate одной схемы и команда исправления расхождения, `TemporarySchemaDbClient` — временная схема с каталогом миграций для проб |
 | `stand` | стенд под тестами: `Stand` ждёт готовности всех сервисов стенда до общего срока, `StandService` — готовность одного сервиса: `JdbcStandService` (JDBC-подключение выполняет `SELECT 1`), `HttpStandService` (подходящий HTTP-статус) |
 | `domain` | понятия предметной области, общие для страниц и тестов: enum `PeopleAction` (кнопки строки People) и `Notification` (тексты сообщений snackbar) хранят только тексты, `FriendStatus` — статус дружбы, как в GraphQL-схеме, с кнопками строки People и плашкой Waiting... для него; локаторы строят компоненты `ui` |
@@ -89,9 +87,23 @@ extension'ов, стоящих после упавшего, поэтому `Allu
 | `network` | ожидание и перехват GraphQL. `AwaitedGqlOperation` регистрирует ожидание ответа на `Page` перед действием. `GqlStubs` регистрирует каждую `GqlOperation` как отдельный обработчик Playwright и снимает её через `unroute()`. Пакетный `GqlRequest` читает JSON-тело POST к `/graphql` API через Jackson 3 и сразу сообщает об отсутствующем теле, невалидном JSON или неверном `operationName` |
 | `test` | тесты по фичам: `auth` (вход), `web` (регистрация), `profile`, `people` (друзья и приглашения), `travels` (лента My Travels), …; в пакете фичи может лежать хелпер, например хелпер входа (`people/PeopleLogin`, `travels/TravelsLogin`) |
 
-Правила: в `jupiter` нет SQL и локаторов, тесты в нём лежат только в `probe`; в `data` нет JUnit; в `session` нет JUnit, SQL и локаторов, а пользователей сессии не создают и не удаляют; в `test` нет локаторов и SQL; `network` используют только тесты, Page Objects из `ui` его не знают; `ThreadLocal` для состояния теста не используется — состояние живёт в Store расширения.
+### Код UI-тестов
 
-В `PhotoDeleteTest` первые четыре фото приходят со стенда. Перед удалением Амстердама тест регистрирует
+Сценарии в `test` выполняют действия и проверки через Page Objects из `ui`. Локаторы принадлежат страницам и компонентам.
+Для ожидания GraphQL-ответа или подмены операции тест использует `network`. Из инфраструктуры с этим пакетом работают
+`GqlStubsExtension` и классы сессий. Page Objects от `network` не зависят.
+
+SQL для подготовки и очистки тестовых данных находится в `data/clients`. Пакеты `data` и `session` не зависят от JUnit.
+Расширения в `jupiter/extension` управляют жизненным циклом фикстур через JUnit Store.
+
+В `beforeEach` расширение `UserExtension` готовит пользователя для каждого параметра тестового метода с `@User`.
+Фикстура попадает в Store по индексу параметра до вызова `create()`. Параметр `@User TestUser` получает самого пользователя.
+Для `@Session @User UserSession` расширение `SessionExtension` в `beforeTestExecution` берёт пользователя по тому же индексу,
+а фикстура сессии выполняет вход через UI в отдельном контексте. За удаление пользователя отвечает фикстура из Store `UserExtension`.
+
+### GraphQL в UI-тестах
+
+В отключённом через `@Disabled` сценарии `PhotoDeleteTest` первые четыре фото приходят со стенда. Перед удалением Амстердама тест регистрирует
 `stubs.shouldReturnBody("GetFeed", "/graphql/feed-without-amsterdam.json")`.
 Теперь каждый `GetFeed` получает полный JSON-ответ из `src/test/resources`, а `DeletePhoto` уходит на стенд.
 После уведомления тест перезагружает страницу, дожидается ответа и проверяет, что осталось три фото и Амстердам исчез.
@@ -101,8 +113,8 @@ new AwaitedGqlOperation(page, "GetFeed", travels::reload).await();
 ```
 
 Тест с `@UiTest` может объявить один параметр `GqlStubs` для основного браузерного контекста. Для дополнительного
-контекста используйте `@Session(useStubs = true)` и `session.stubs().orElseThrow()`. Store закрывает основные стабы,
-а фикстура дополнительной сессии снимает свои обработчики перед закрытием контекста.
+контекста используйте `@Session(useStubs = true)` и `session.stubs().orElseThrow()`. Основные стабы закрывает Store `GqlStubsExtension`.
+В дополнительной сессии `GuestSessionFixture.close()` через `TearDown` сначала снимает обработчики этой сессии, затем закрывает её контекст.
 
 `stubs.hold("GetFeed")` возвращает `HeldOperation`. Он удерживает запросы к этой операции до `release()`, который
 продолжает их через `Route.fallback()`. Вызовите `release()` перед ожиданием ответа или проверкой результата загрузки.
@@ -112,7 +124,10 @@ new AwaitedGqlOperation(page, "GetFeed", travels::reload).await();
 
 ## Тесты расширений
 
-Тест в `jupiter/probe` запускает вложенные классы-образцы через `EngineTestKit` и проверяет события запуска и состояние после
+Правила написания UI-сценариев выше относятся к пакету `test`. Пробы в `jupiter/probe` проверяют саму инфраструктуру.
+Например, `SessionExtensionTest` намеренно закрывает контекст, чтобы воспроизвести ошибку очистки.
+
+Для проверки расширения проба запускает вложенные классы-образцы через `EngineTestKit` и проверяет события запуска и состояние после
 закрытия Store: БД для `@User`, очередь пула для `@StaticUser`. Образцы помечены `@ProbeTarget`: в обычном прогоне они отключены и видны в отчёте как skipped,
 а EngineTestKit включает их параметром `probe.enabled=true`. `@ProbeTarget` добавляет тег `probe`, который таска `e2e`
 исключает: образец с тегом `ui` (`AllureEnvironmentExtensionTest.UiSample`) не попадает в неё пропущенным тестом. Что образец получил от расширения, он
