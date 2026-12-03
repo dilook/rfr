@@ -88,7 +88,7 @@ public class MyTravelsMockTest {
     int likes = ThreadLocalRandom.current().nextInt(10, 100);
     stubs.shouldReturnBody(
         "GetFeed",
-        "$.data.feed.photos.edges[?(@.node.description == '%s')].node.likes.total".formatted(MockPhoto.AMSTERDAM.description()),
+        "$.data.feed.potos.edges[?(@.node.description == '%s')].node.likes.total".formatted(MockPhoto.AMSTERDAM.description()),
         likes
     );
     MyTravelsPage travels = TravelsLogin.open(page, user);
