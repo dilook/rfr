@@ -41,7 +41,7 @@ public final class GqlStubs implements AutoCloseable {
   }
 
   @Step("Подменить в ответе GraphQL-операции {name} значение {path} на {value}")
-  public void shouldReturnBody(String name, String path, Object value) {
+  public void shouldPatchBody(String name, String path, Object value) {
     add(new PatchedOperation(name, path, value));
   }
 
