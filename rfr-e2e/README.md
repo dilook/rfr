@@ -84,7 +84,7 @@ extension'ов, стоящих после упавшего, поэтому `Allu
 | `utils` | `RandomDataUtils` генерирует случайные username и password. `TearDown` выполняет независимые шаги очистки данных и сессий |
 | `ui` | `page` — Page Objects, `component` — общие части страниц: `HeaderComponent`, `PeopleTable` и строка `PeopleRow`, `Snackbar` — проверка сообщений snackbar; тексты кнопок и сообщений берутся из `domain` |
 | `session` | дополнительные сессии браузера для теста: `UserSession` — пользователь, вошедший через UI в своём контексте, `GuestSession` — контекст без входа; `fixture` — `SessionFixture` и её реализации `GuestSessionFixture` (владеет контекстом браузера) и декоратор `UserSessionFixture` (вход через UI) |
-| `network` | ожидание и перехват GraphQL. `AwaitedGqlOperation` регистрирует ожидание ответа на `Page` перед действием. `GqlStubs` регистрирует каждую `GqlOperation` как отдельный обработчик Playwright и снимает её через `unroute()`. Пакетный `GqlRequest` читает JSON-тело POST к `/graphql` API через Jackson 3 и сразу сообщает об отсутствующем теле, невалидном JSON или неверном `operationName` |
+| `network` | ожидание и перехват GraphQL. `AwaitedGqlOperation` регистрирует ожидание ответа на `Page` перед действием. `GqlStubs` регистрирует каждую `GqlOperation` как отдельный обработчик Playwright и снимает её через `unroute()`. `StubbedOperation` возвращает готовое тело, `PatchedOperation` меняет значения по JSONPath в ответе стенда, `HeldOperation` удерживает запросы. `GqlRequest` читает JSON-тело POST к `/graphql` API через Jackson 3 и сразу сообщает об отсутствующем теле, невалидном JSON или неверном `operationName` |
 | `test` | тесты по фичам: `auth` (вход), `web` (регистрация), `profile`, `people` (друзья и приглашения), `travels` (лента My Travels), …; в пакете фичи может лежать хелпер, например хелпер входа (`people/PeopleLogin`, `travels/TravelsLogin`) |
 
 ### Код UI-тестов
@@ -102,6 +102,20 @@ SQL для подготовки и очистки тестовых данных 
 а фикстура сессии выполняет вход через UI в отдельном контексте. За удаление пользователя отвечает фикстура из Store `UserExtension`.
 
 ### GraphQL в UI-тестах
+
+`stubs.shouldReturnBody(name, path, value)` получает ответ стенда и подменяет значения по JSONPath. Регистрируйте стаб до
+действия, которое отправляет запрос. Если путь не нашёл ни одного значения, обработчик прерывает запрос и сообщает об ошибке.
+Путь с несколькими совпадениями подменяет каждое из них, поэтому для одной карточки выбирайте её по уникальному описанию.
+В `MyTravelsMockTest` тест выбирает Амстердам по описанию, передаёт новое число лайков и проверяет, что счётчик Парижа
+по-прежнему совпадает с исходным значением из `MockPhoto`.
+
+```java
+stubs.shouldReturnBody(
+    "GetFeed",
+    "$.data.feed.photos.edges[?(@.node.description == '%s')].node.likes.total".formatted(MockPhoto.AMSTERDAM.description()),
+    37
+);
+```
 
 В отключённом через `@Disabled` сценарии `PhotoDeleteTest` первые четыре фото приходят со стенда. Перед удалением Амстердама тест регистрирует
 `stubs.shouldReturnBody("GetFeed", "/graphql/feed-without-amsterdam.json")`.
