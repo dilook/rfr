@@ -18,7 +18,13 @@ public final class Snackbar {
 
   @Step("Проверить, что snackbar показывает «{notification}»")
   public Snackbar checkThatShows(Notification notification) {
-    assertThat(alerts.filter(new Locator.FilterOptions().setHasText(notification.toString()))).isVisible();
+    checkThatShows(notification.toString());
+    return this;
+  }
+
+  @Step("Проверить, что snackbar показывает «{notification}»")
+  public Snackbar checkThatShows(String notification) {
+    assertThat(alerts.filter(new Locator.FilterOptions().setHasText(notification))).isVisible();
     return this;
   }
 }
