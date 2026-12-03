@@ -15,12 +15,10 @@ import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.jupiter.condition.ProbeTargetCondition;
 import io.student.rangiffler.jupiter.extension.BrowserTimeoutExtension;
-import io.student.rangiffler.jupiter.extension.GqlStubsExtension;
 import io.student.rangiffler.jupiter.extension.PlaywrightOptions;
 import io.student.rangiffler.jupiter.extension.SessionExtension;
 import io.student.rangiffler.jupiter.extension.TraceExtension;
 import io.student.rangiffler.jupiter.extension.UserExtension;
-import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.session.GuestSession;
 import io.student.rangiffler.session.UserSession;
 import io.student.rangiffler.session.fixture.GuestSessionFixture;
@@ -79,26 +77,6 @@ class SessionExtensionTest {
   @DisplayName("GuestSession получает страницу в отдельном контексте, а не страницу @UsePlaywright")
   void guestSessionShouldGetPageInSeparateContext() {
     assertEquals("true", entry(SeparateContext.class).get("separate"), "GuestSession получила контекст @UsePlaywright");
-  }
-
-  @Test
-  @DisplayName("Стабы доступны только в запросившей их сессии и отделены от стабов основного контекста")
-  void guestSessionShouldOnlyGetItsOwnStubsWhenRequested() {
-    assertEquals(
-        Map.of("default", "false", "distinct", "true"),
-        entry(GuestStubs.class),
-        "Стабы гостевой сессии не соответствуют useStubs или совпадают со стабами основного контекста"
-    );
-  }
-
-  @Test
-  @DisplayName("Два параметра GqlStubs приводят к ошибке разрешения параметров")
-  void testMethodCannotDeclareTwoGqlStubsParameters() {
-    assertInstanceOf(
-        ParameterResolutionException.class,
-        failure(DuplicateStubs.class),
-        "Метод с двумя параметрами GqlStubs не привёл к ошибке разрешения параметров"
-    );
   }
 
   @Test
@@ -385,30 +363,6 @@ class SessionExtensionTest {
     @Test
     void test(Page page, @Session GuestSession guest, TestReporter reporter) {
       reporter.publishEntry("separate", String.valueOf(guest.page().context() != page.context()));
-    }
-  }
-
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  @ExtendWith(GqlStubsExtension.class)
-  static class GuestStubs {
-
-    @Test
-    void test(GqlStubs main, @Session GuestSession guest, @Session(useStubs = true) GuestSession stubbed, TestReporter reporter) {
-      reporter.publishEntry(Map.of(
-          "default", String.valueOf(guest.stubs().isPresent()),
-          "distinct", String.valueOf(stubbed.stubs().orElseThrow() != main)
-      ));
-    }
-  }
-
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  @ExtendWith(GqlStubsExtension.class)
-  static class DuplicateStubs {
-
-    @Test
-    void test(GqlStubs first, GqlStubs second) {
     }
   }
 

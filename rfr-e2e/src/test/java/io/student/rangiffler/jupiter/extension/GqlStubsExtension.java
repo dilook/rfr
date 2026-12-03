@@ -23,11 +23,14 @@ public final class GqlStubsExtension implements ParameterResolver {
 
   @Override
   public GqlStubs resolveParameter(ParameterContext parameter, ExtensionContext context) {
-    if (Arrays.stream(parameter.getDeclaringExecutable().getParameterTypes())
+    long count = Arrays.stream(parameter.getDeclaringExecutable().getParameterTypes())
         .filter(GqlStubs.class::equals)
-        .count() > 1) {
+        .count();
+    if (count > 1) {
       throw new ParameterResolutionException(
-          "Метод " + parameter.getDeclaringExecutable().getName() + " объявляет больше одного параметра GqlStubs"
+          "Метод " + parameter.getDeclaringExecutable().getName() + " объявляет " + count +
+              " GqlStubs параметров, но в основном контексте разрешен только один" +
+              " используйте @Session(useStubs = true) для других контекстов"
       );
     }
     return context.getStore(NAMESPACE).computeIfAbsent(

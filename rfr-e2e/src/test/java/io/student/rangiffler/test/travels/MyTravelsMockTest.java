@@ -5,8 +5,12 @@ import io.student.rangiffler.data.MockPhoto;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.network.GqlStubs;
+import io.student.rangiffler.ui.page.MyTravelsPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.util.concurrent.ThreadLocalRandom;
 
 @UiTest
 @DisplayName("My Travels на mock-ленте")
@@ -75,6 +79,22 @@ public class MyTravelsMockTest {
   void photoCardShouldShowLikesFromFeed(@User TestUser user, Page page) {
     TravelsLogin.open(page, user)
         .photo(MockPhoto.PARIS.description())
-        .checkThatLikesAre(2);
+        .checkThatLikesAre(MockPhoto.PARIS.likes());
+  }
+
+  @Test
+  @DisplayName("Подмена числа лайков в GetFeed отражается только на выбранной карточке")
+  void patchedFeedShouldChangeOnlySelectedPhotoLikes(@User TestUser user, Page page, GqlStubs stubs) {
+    int likes = ThreadLocalRandom.current().nextInt(10, 100);
+    stubs.shouldReturnBody(
+        "GetFeed",
+        "$.data.feed.photos.edges[?(@.node.description == '%s')].node.likes.total".formatted(MockPhoto.AMSTERDAM.description()),
+        likes
+    );
+    MyTravelsPage travels = TravelsLogin.open(page, user);
+    travels.photo(MockPhoto.AMSTERDAM.description())
+        .checkThatLikesAre(likes);
+    travels.photo(MockPhoto.PARIS.description())
+        .checkThatLikesAre(MockPhoto.PARIS.likes());
   }
 }
