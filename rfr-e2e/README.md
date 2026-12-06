@@ -103,14 +103,14 @@ SQL для подготовки и очистки тестовых данных 
 
 ### GraphQL в UI-тестах
 
-`stubs.shouldReturnBody(name, path, value)` получает ответ стенда и подменяет значения по JSONPath. Регистрируйте стаб до
+`stubs.shouldPatchBody(name, path, value)` получает ответ стенда и подменяет значения по JSONPath. Регистрируйте стаб до
 действия, которое отправляет запрос. Если путь не нашёл ни одного значения, обработчик прерывает запрос и сообщает об ошибке.
 Путь с несколькими совпадениями подменяет каждое из них, поэтому для одной карточки выбирайте её по уникальному описанию.
 В `MyTravelsMockTest` тест выбирает Амстердам по описанию, передаёт новое число лайков и проверяет, что счётчик Парижа
 по-прежнему совпадает с исходным значением из `MockPhoto`.
 
 ```java
-stubs.shouldReturnBody(
+stubs.shouldPatchBody(
     "GetFeed",
     "$.data.feed.photos.edges[?(@.node.description == '%s')].node.likes.total".formatted(MockPhoto.AMSTERDAM.description()),
     37
