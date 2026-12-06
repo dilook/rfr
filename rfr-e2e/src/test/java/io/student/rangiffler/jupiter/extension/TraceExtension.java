@@ -7,6 +7,7 @@ import io.qameta.allure.Allure;
 import io.qameta.allure.AttachmentOptions;
 import io.student.rangiffler.config.TestConfig;
 import org.junit.jupiter.api.extension.AfterEachCallback;
+import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.opentest4j.TestAbortedException;
@@ -33,7 +34,7 @@ import java.util.Optional;
  * JUnit, чтобы пробы задавали временный, затем в TestConfig. Хеш уникального идентификатора в имени файла разводит
  * вызовы повторяемых и параметризованных тестов, которые при параллельном прогоне иначе писали бы в один файл.
  */
-public final class TraceExtension implements BeforeEachCallback, AfterEachCallback {
+public final class TraceExtension implements BeforeEachCallback, AfterTestExecutionCallback {
 
   private static final ExtensionContext.Namespace NAMESPACE = ExtensionContext.Namespace.create(TraceExtension.class);
 
@@ -43,7 +44,7 @@ public final class TraceExtension implements BeforeEachCallback, AfterEachCallba
   }
 
   @Override
-  public void afterEach(ExtensionContext extensionContext) throws IOException {
+  public void afterTestExecution(ExtensionContext extensionContext) throws IOException {
     stopTraceAndAttachToReport(extensionContext, "test");
   }
 
