@@ -2,6 +2,10 @@
 
 GraphQL API на Spring for GraphQL, OAuth2 Resource Server, схема `rangiffler-api`. Операции, таблицы и примеры запросов — `rfr-api/README.md`.
 
+## Версия модуля
+
+При изменении файлов модуля, кроме Markdown-документации (`.md`), повысь минорную версию в `build.gradle` относительно `HEAD` и сбрось патч до нуля. Хук Codex `Stop` проверяет версию перед завершением работы.
+
 ## Запуск
 
 ```bash

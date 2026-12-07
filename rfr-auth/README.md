@@ -1,5 +1,9 @@
 # RFR-AUTH - Authorization Server
 
+## Версия модуля
+
+При изменении файлов модуля, кроме Markdown-документации (`.md`), увеличьте минорную версию в `build.gradle` на единицу относительно `HEAD` и сбросьте патч до нуля. Хук Codex `Stop` проверяет версию перед завершением работы.
+
 ## Описание
 
 `rfr-auth` - сервис регистрации и аутентификации Rangiffler на базе Spring Authorization Server (OAuth 2.1 / OpenID Connect 1.0).

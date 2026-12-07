@@ -2,6 +2,10 @@
 
 Spring Authorization Server, схема `rangiffler-auth`, Thymeleaf-страницы login/register. Эндпоинты, процессы входа, регистрации и logout — `rfr-auth/README.md`.
 
+## Версия модуля
+
+При изменении файлов модуля, кроме Markdown-документации (`.md`), повысь минорную версию в `build.gradle` относительно `HEAD` и сбрось патч до нуля. Хук Codex `Stop` проверяет версию перед завершением работы.
+
 ## Запуск
 
 ```bash
