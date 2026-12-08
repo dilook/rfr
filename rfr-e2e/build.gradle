@@ -15,6 +15,7 @@ def springSecurityVersion = '7.1.1'
 def mysqlDriverVersion = '9.7.0'
 def flywayVersion = '12.4.0'
 def jacksonVersion = '3.1.1'
+def jsonPathVersion = '3.0.0'
 
 configurations {
     agent {
@@ -36,6 +37,7 @@ dependencies {
     testImplementation "org.springframework.security:spring-security-crypto:$springSecurityVersion"
     testImplementation "org.flywaydb:flyway-core:$flywayVersion"
     testImplementation "tools.jackson.core:jackson-databind:$jacksonVersion"
+    testImplementation "com.jayway.jsonpath:json-path:$jsonPathVersion"
     testRuntimeOnly "com.mysql:mysql-connector-j:$mysqlDriverVersion"
     testRuntimeOnly "org.flywaydb:flyway-mysql:$flywayVersion"
 
