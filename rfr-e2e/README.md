@@ -80,14 +80,35 @@ extension'ов, стоящих после упавшего, поэтому `Allu
 |---|---|
 | `config` | `TestConfig` — единственная точка чтения настроек |
 | `jupiter` | всё про JUnit: `annotation` (`@UiTest` — UI-тест: тег `ui`, `@UsePlaywright` с `PlaywrightOptions`, `BrowserTimeoutExtension` и `TraceExtension`; `@User` с `friends`, `incomeInvitations` и `outcomeInvitations`, `@StaticUser`, `@Session` — дополнительная сессия браузера на параметре `UserSession` с `@User` или `GuestSession`, `@ProbeTarget`), `extension` (`PlaywrightOptions` — опции браузера для `@UsePlaywright`; `BrowserTimeoutExtension` — тайм-ауты действий и переходов Playwright на контексте браузера теста, их же `configure()` задаёт контекстам сессий; `TraceExtension` — трасса каждого контекста браузера теста, сохраняется в `rfr.trace.dir` и прикладывается к Allure только у упавших тестов, трассы сессий запускает и останавливает `SessionExtension` через `TraceExtension.startTraceAndSaveToStore()` и `TraceExtension.stopTraceAndAttachToReport()`, и только у теста с подключённым `TraceExtension`; `UserExtension` — создаёт пользователя для каждого параметра с `@User` и отдаёт его по индексу параметра через `user()`, `UsersQueueExtension`; `SessionExtension` — создаёт сессии `@Session` в `beforeTestExecution` из браузера `@UsePlaywright`, с трассой каждого контекста при подключённом `TraceExtension`; `SuiteExtension` — extension уровня всего прогона, его исполняет `SuiteRun` из корневого Store; `AllureEnvironmentExtension` — окружение прогона в отчёте Allure, `StandReadinessExtension` — ожидание стенда и `StandSchemaExtension` — сверка схем БД с миграциями бэкендов, все подключены через ServiceLoader именно в этом порядке), `condition` (`ProbeTargetCondition` — класс-образец выполняется только из EngineTestKit), `probe` (`UserExtensionTest`, `UsersQueueExtensionTest`, `SuiteExtensionTest`, `StandReadinessExtensionTest`, `AllureEnvironmentExtensionTest`, `TraceExtensionTest`, `SessionExtensionTest` — тесты расширений через EngineTestKit; `MigrationDbClientTest` — сверка схемы на временной схеме MySQL) |
-| `data` | тестовые данные и их владельцы: `TestUser`, `UserRequest` — описание пользователя из `@User`, собирает цепочку `UserFixture`; `fixture` — `UserFixture` и её реализации: `SingleUserFixture` и декораторы `UserWithFriendsFixture`, `UserWithIncomeInvitationsFixture`, `UserWithOutcomeInvitationsFixture`, `StaticUserFixture` — пользователь из общего пула, берётся из очереди и возвращается в неё, `TearDown` — шаги удаления в `close()`; `clients` — `AuthUserDbClient`, `ApiUserDbClient`, `MigrationDbClient` — Flyway validate одной схемы и команда исправления расхождения, `TemporarySchemaDbClient` — временная схема с каталогом миграций для проб |
+| `data` | тестовые данные и их владельцы: `TestUser`, `UserRequest` — описание пользователя из `@User`, собирает цепочку `UserFixture`, `MockPhoto` — фото mock-ленты rfr-api с описанием, страной и признаком своего фото, которые тесты ленты передают в Page Objects вместо литералов; `fixture` — `UserFixture` и её реализации: `SingleUserFixture` и декораторы `UserWithFriendsFixture`, `UserWithIncomeInvitationsFixture`, `UserWithOutcomeInvitationsFixture`, `StaticUserFixture` — пользователь из общего пула, берётся из очереди и возвращается в неё; `clients` — `AuthUserDbClient`, `ApiUserDbClient`, `MigrationDbClient` — Flyway validate одной схемы и команда исправления расхождения, `TemporarySchemaDbClient` — временная схема с каталогом миграций для проб |
 | `stand` | стенд под тестами: `Stand` ждёт готовности всех сервисов стенда до общего срока, `StandService` — готовность одного сервиса: `JdbcStandService` (JDBC-подключение выполняет `SELECT 1`), `HttpStandService` (подходящий HTTP-статус) |
-| `utils` | статические утилиты без состояния: `RandomDataUtils` — случайные username/password; сюда же будущие генераторы (описания фото и т.п.) |
-| `ui` | `page` — Page Objects, `component` — общие части страниц: `HeaderComponent`, `PeopleTable` и строка `PeopleRow`, `Snackbar` — проверка сообщений snackbar; enum `PeopleAction` (кнопки строки People) и `Notification` (тексты сообщений) хранят только тексты, локаторы строят компоненты |
+| `domain` | понятия предметной области, общие для страниц и тестов: enum `PeopleAction` (кнопки строки People) и `Notification` (тексты сообщений snackbar) хранят только тексты, `FriendStatus` — статус дружбы, как в GraphQL-схеме, с кнопками строки People и плашкой Waiting... для него; локаторы строят компоненты `ui` |
+| `utils` | `RandomDataUtils` генерирует случайные username и password. `TearDown` выполняет независимые шаги очистки данных и сессий |
+| `ui` | `page` — Page Objects, `component` — общие части страниц: `HeaderComponent`, `PeopleTable` и строка `PeopleRow`, `Snackbar` — проверка сообщений snackbar; тексты кнопок и сообщений берутся из `domain` |
 | `session` | дополнительные сессии браузера для теста: `UserSession` — пользователь, вошедший через UI в своём контексте, `GuestSession` — контекст без входа; `fixture` — `SessionFixture` и её реализации `GuestSessionFixture` (владеет контекстом браузера) и декоратор `UserSessionFixture` (вход через UI) |
-| `test` | тесты по фичам: `auth` (вход), `web` (регистрация), `profile`, `people` (друзья и приглашения), …; в пакете фичи может лежать хелпер, например хелпер входа (`people/PeopleLogin`) |
+| `network` | ожидание и перехват GraphQL. `AwaitedGqlOperation` регистрирует ожидание ответа на `Page` перед действием. `GqlStubs` регистрирует каждую `GqlOperation` как отдельный обработчик Playwright и снимает её через `unroute()`. Пакетный `GqlRequest` читает JSON-тело POST к `/graphql` API через Jackson 3 и сразу сообщает об отсутствующем теле, невалидном JSON или неверном `operationName` |
+| `test` | тесты по фичам: `auth` (вход), `web` (регистрация), `profile`, `people` (друзья и приглашения), `travels` (лента My Travels), …; в пакете фичи может лежать хелпер, например хелпер входа (`people/PeopleLogin`, `travels/TravelsLogin`) |
 
-Правила: в `jupiter` нет SQL и локаторов, тесты в нём лежат только в `probe`; в `data` нет JUnit; в `session` нет JUnit, SQL и локаторов, а пользователей сессии не создают и не удаляют; в `test` нет локаторов и SQL; `ThreadLocal` для состояния теста не используется — состояние живёт в Store расширения.
+Правила: в `jupiter` нет SQL и локаторов, тесты в нём лежат только в `probe`; в `data` нет JUnit; в `session` нет JUnit, SQL и локаторов, а пользователей сессии не создают и не удаляют; в `test` нет локаторов и SQL; `network` используют только тесты, Page Objects из `ui` его не знают; `ThreadLocal` для состояния теста не используется — состояние живёт в Store расширения.
+
+В `PhotoDeleteTest` первые четыре фото приходят со стенда. Перед удалением Амстердама тест регистрирует
+`stubs.shouldReturnBody("GetFeed", "/graphql/feed-without-amsterdam.json")`.
+Теперь каждый `GetFeed` получает полный JSON-ответ из `src/test/resources`, а `DeletePhoto` уходит на стенд.
+После уведомления тест перезагружает страницу, дожидается ответа и проверяет, что осталось три фото и Амстердам исчез.
+
+```java
+new AwaitedGqlOperation(page, "GetFeed", travels::reload).await();
+```
+
+Тест с `@UiTest` может объявить один параметр `GqlStubs` для основного браузерного контекста. Для дополнительного
+контекста используйте `@Session(useStubs = true)` и `session.stubs().orElseThrow()`. Store закрывает основные стабы,
+а фикстура дополнительной сессии снимает свои обработчики перед закрытием контекста.
+
+`stubs.hold("GetFeed")` возвращает `HeldOperation`. Он удерживает запросы к этой операции до `release()`, который
+продолжает их через `Route.fallback()`. Вызовите `release()` перед ожиданием ответа или проверкой результата загрузки.
+
+`stubs.error("GetFeed", GqlErrorType.NOT_FOUND, "Лента не найдена")` подменяет ответ указанной операции на HTTP 200
+с GraphQL-ошибкой. Сообщение попадает в `errors[].message`, тип — в `errors[].extensions.classification`.
 
 ## Тесты расширений
 

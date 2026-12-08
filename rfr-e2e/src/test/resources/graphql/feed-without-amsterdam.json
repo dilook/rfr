@@ -1,0 +1,120 @@
+{
+  "data": {
+    "feed": {
+      "photos": {
+        "edges": [
+          {
+            "node": {
+              "id": "5ce039a3-18b6-4899-a962-b58e8abc23d3",
+              "src": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==",
+              "country": {
+                "code": "fr",
+                "name": "France",
+                "flag": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAMAAABpA6zvAAAA/1BMVEVHcEzLy8vLy8uioqLDJjQAGXECMY2vFiHAwsi8Ii6Xn7sAInrT09MCKYQGKYQAHHS0HiYAGnMDNI/BIy8AHHLLy8uvKChgKV2zGyeqEx20Gya+vr7U1NQDMpHMmqDPz8/Dw8MCMY3S0tK5gofMzMz////pHizqIS8AI5XrIzLsJTUAK5zoHCkANKPtKDgALZ4AKJruKzsAL6AAMJAAJZcAOKYAMqKtFB7nGibtJzYAIZIAG3i4GCPMGSQAH4+2weL3srcAM5jSIC0AIIIAJ5j4t721vt8AJoe/HyzFxcUAKo4AMaHW1tbRKDbn5+fv7+/4+Pjf39/epavOzs6/iIwTla5tAAAAJXRSTlMAZEIDycm8tYnd+dj+ri9gL+6D+AmvCR1VknIh1VHrINWbIpkFMBjMAwAAAY9JREFUOMtt1NdWAjEUheEgvSNFir0AQ5FBRukdFARkBvX9n8WckzIy4b/M+tZOrkIILXudvI/6fL5oIOA6e3ATpYuch5BYMmyIQrvdLhK5ylB/+yRQouBPrdfENzNmszfaM21StCxzfwAdidwEPR5PMEhRaj5fEwMVsnZ7UuRZprn//mJVGo2GhMxtJYTeX1jU9QRE1t62TkFwVQ7ZXKt1AgLrVTmUTlcgd9X5kELhdF2BwlU4ZHO6XjuGDekAbmZirlZTIDLqEBq2c0LpGJSu2fw4grYrU7gywNXQOWBVOoSbFp9rLpcqZK48Ami71yM4lUxAdEvqHLAiXWnUoVA6TVMhcwLitdSpkDuAi43tnLAsXB3gCh0wrX8Mbcchd/3+CVhCx6DtxgrkrosQn9cHp0DhOJTOAUvSARws+LXjk5A5hGNNGy8WAyx02JvWP1jnrjuERUTnYa/XGw59Qj879FPu5qNhp+Mn1ETjsTT/P9yXZ65A5g797xDq0IL5BCHeeFr9lNA/+qF8IZeFoz/d2Mxx0NYRVAAAAABJRU5ErkJggg==",
+                "__typename": "Country"
+              },
+              "description": "Париж!",
+              "isOwner": true,
+              "likes": {
+                "total": 2,
+                "likes": [
+                  {
+                    "user": "1ba62f37-a3da-4e4f-ac99-40d83daa099c",
+                    "__typename": "Like"
+                  },
+                  {
+                    "user": "fbe8f306-4bfe-4857-b1f1-090ecf7bd589",
+                    "__typename": "Like"
+                  }
+                ],
+                "__typename": "Likes"
+              },
+              "__typename": "Photo"
+            },
+            "__typename": "PhotoEdge"
+          },
+          {
+            "node": {
+              "id": "6380c6be-2dee-4eb5-8129-03ad765e5524",
+              "src": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==",
+              "country": {
+                "code": "ru",
+                "name": "Russian Federation",
+                "flag": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAMAAABpA6zvAAAA+VBMVEVHcEyVFQ7S0tKXFg/R0dGYGBCcGRLU1NTW1takHhSeGxLW1tamHxWbFxfKysqhGxPU1NTR0dHT09PU1NTV1dXT09OSFA3///8AMp7MIRbPIxjKHhQAOacANaLRJRkAN6XTJxsAMJzWKx0APKjHHBMAQKsARa7X2NoAPqoCQqzWLiAALpnUKRyfGBCUFA4ISa61IBbm5ubMzMyuJBve3t4CKYgBI3YALJbDKR6uGBBJcbxUL2j5+ftskc7g4+luLFfr6+u+IBYAQqHt7vCpHhVDNnymudyMqdkoOI2JJkOnLTgAOZAAPpQsWrQAPZ1FIVa6yuf09PRBW5RdfvtPAAAAF3RSTlMAueiE0Cal/7jPTITtBwhlH2agL0JV2eqn9WIAAAGcSURBVDjLxdRbV4JAFIbhyfOx0jIlCNM0pBCPlYlCJB7LrP7/j2nvaSYH5aKuei9Zz3yzFhdDCHRcSOcTWD6dOz0m+x0WEoScpEMa1Me0OBZJoD/k6CSXD3W7JKFp9uSjyBt9TDrMhyIYmG683+8SrTMq7ofeppfYnQmADsCn4i/6R2j/YTEOcKTN5mNsPnu3g35CcfZJ4tp82GpdQ7qu1+v1hr4ejuein8zGrbt7Aoo7ZI3GFaYoV631EFvrpVKpAvD1eeu2TFHKSrl8gaFjcGeOsrLIKrcU+uc48zkO/c7Hvh3Cl2fm9pjgHhC+/bhARh2D4BbTqWVZ0+niQmB8DrrfAFw4qxtatWoYxmC1dKxFxTe3WXomsVYMVdFd0lRVRe/AJY6z7MlS7dEkvQF3BnMqdo5JkCzJEIfCnOp3EnV8cTsnMNExuDMnMokyBn9cIKOOQUMduG2W60oBrtYE2HZ7nudlklimiXkeHKjJMnPuY9M0D0jPy8SOoln2fmSjqaNwLNkUMk3zLBwlJJnKBrxK1McOoFg4FcUvX2nLmUOxnjYdAAAAAElFTkSuQmCC",
+                "__typename": "Country"
+              },
+              "description": "Петербург!",
+              "isOwner": true,
+              "likes": {
+                "total": 0,
+                "likes": [],
+                "__typename": "Likes"
+              },
+              "__typename": "Photo"
+            },
+            "__typename": "PhotoEdge"
+          },
+          {
+            "node": {
+              "id": "724ca615-9127-4ac7-a6cb-d3144ec1fc55",
+              "src": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==",
+              "country": {
+                "code": "us",
+                "name": "United States",
+                "flag": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAMAAABpA6zvAAABjFBMVEVHcEyDGyNwFCOKGSdIR3CGHSmMIC2OHCt3ERyLGymFFyV1EBqEFiOWIzSSHy9fMEqNHi1JRm9JR3F3EBxGRW9RUXpPT3JQTndyDxmWIzOTHy////+vHzCrHS6zIjVOTH21JjhJSHqSGilgX4r+/v6mGytRUIBTUoHMd4FdXInu0NR8Eh2jGSifITGwITO3KTxFRHXWj5eLi6nKcHvpwsd7epy5N0i+TVulpL1KSXPjs7lycZaCFSFWVYSzP0347O7epKvWjJXfr7XRfYjz3+H68vPJaHTw1tlrapJZWISqKTn9+vrbnqXhqbCfFyXIYm+MGSfq6e1yDxnnvsNBP2++RlX25eeYIzTSgovXkpvDVGKEg6SeKDl3dpvj4eGwMUFFQ2zAYGrlt73Gvb7sy8/Hx8xPRXRlZI3Zlp7S0daMFSL89vfDWmdQT3iQkKy4SVWWlrKAf5/bpqzUh5CpTVe5mJzFa3WfW2Ofnri4hYrfx8nb2Nyra3OpqMCGKDKnRFCzrsGif4K6qaqUQUtekhT/AAAAG3RSTlMACQTuuCBCybZiMJTX161RiXCGfpssHdrZ6+kD0AUcAAADZElEQVQ4y2WUZ3vaSBSFx3EcjFvqbrILihACJLABCSGJJgGid0wz1VRTbGzce+r+8R0BiUPyfpFGus+cc88UACB/v3z97rnMuzevX6w8A3+wpFQA8Neb904n6zw+odx4y92q1+ubW6+UT/VLa8qt5WwWPI852QbB4kajGxdiDXQsxuv1PZl/NhUKxea/Woj55goQNljziai5DacofovFVCqvSaIZvhk3zxGZlHf/ADiPPxkF4wkhONBaFLMJXtWcUNDU6+RNwSN5cH8DnLhgYwk3bhQaRiLm7lu5KllxmUKqnxz16GI6C46hdMyBsm7UhhlPsb51hobjM+FAOcC0RY1ara4/AifqiBHCiYFwYGeydCKYTwbGnAbyEWKxWNQc04EeW7jB1jBEcaOBFYhY1DCT04Ui9lSSpulhqufVqVT7d+C4hgtwNncUrWHCCdUvZso+e0mn+oUjO1n3gJbTIRhgNKiDYqOUra+ZYi1mSL9Pxs9MLAii/Q9Ko7UGOsCNKGsgYgO0l/KHi9aZOwtsQ40giFjuwhzPcLmR6ABlKdRWQKdiiaDd5yfDmeo4Q9KuEvT4HRSoWwLFTjH0FkoXbH0YYiS0YBFmL116QAHHam5qQFFYAaMKg4KcyUduTFYke69UKpnsvjKP6LUe4GQx4sxx8LArMzr4ehEuaubuZHsIooeId13QOhv9JqTSwczLGZ6zwHaRJs/4grr9LjjYVekiqXK4yvN8NRwYSk/LrJsiv3nvPoORK8BZf1kwKAq3xdBl8iZmAZTyNL9zuA2+xK1WLnPhc9ntcNEumGpTjczMWeLcRIwjOxD95RXYEyuRRZMhk+QP881pF3r9jl68PvdCj1e70Ewpn6L9fn8llX/K8CgYyefhxp066N6A0X6H4WbbaZYIbHO4kHnCVJkc5sBjHLahgXsgEAiE28X4j+yak/E1c0Fet0V9Op3O3gCtuTo0JRYdXk/isjsZWJSOt6WHLni8n/6O9FyuTi/y82h5e65kJUCSdLIThMOHb2C0W0qGm2btHLPYLp/bvQsxJO7JzzlwdWnWZrPZ5Q142jeWPVMOD/e+tOFkkiSd08yldjuXWwXa7PKWcm1pfn88W3mhfLW64dme4pGfuVzuw/oaAArl0p+Xklz/dn1VZv3tyxX50//0Z/FTggRVDgAAAABJRU5ErkJggg==",
+                "__typename": "Country"
+              },
+              "description": "Нью-Йорк!",
+              "isOwner": true,
+              "likes": {
+                "total": 1,
+                "likes": [
+                  {
+                    "user": "fbe8f306-4bfe-4857-b1f1-090ecf7bd589",
+                    "__typename": "Like"
+                  }
+                ],
+                "__typename": "Likes"
+              },
+              "__typename": "Photo"
+            },
+            "__typename": "PhotoEdge"
+          }
+        ],
+        "pageInfo": {
+          "hasPreviousPage": false,
+          "hasNextPage": false,
+          "__typename": "PageInfo"
+        },
+        "__typename": "PhotoConnection"
+      },
+      "stat": [
+        {
+          "count": 1,
+          "country": {
+            "code": "us",
+            "__typename": "Country"
+          },
+          "__typename": "Stat"
+        },
+        {
+          "count": 1,
+          "country": {
+            "code": "fr",
+            "__typename": "Country"
+          },
+          "__typename": "Stat"
+        },
+        {
+          "count": 1,
+          "country": {
+            "code": "ru",
+            "__typename": "Country"
+          },
+          "__typename": "Stat"
+        }
+      ],
+      "__typename": "Feed"
+    }
+  }
+}

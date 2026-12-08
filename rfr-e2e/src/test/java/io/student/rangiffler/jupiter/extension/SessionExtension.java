@@ -70,25 +70,27 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Afte
   }
 
   private static SessionFixture<?> fixture(Parameter parameter, int index, ExtensionContext context) {
+    boolean useStubs = parameter.getAnnotation(Session.class).useStubs();
     boolean user = parameter.isAnnotationPresent(User.class);
     if (parameter.getType().equals(GuestSession.class) && !user) {
-      return guest(context, index);
+      return guest(context, index, useStubs);
     }
     if (parameter.getType().equals(UserSession.class) && user) {
-      return new UserSessionFixture(guest(context, index), UserExtension.user(context, index));
+      return new UserSessionFixture(guest(context, index, useStubs), UserExtension.user(context, index));
     }
     throw new ExtensionConfigurationException(
         "@Session ставится на GuestSession без @User или на UserSession с @User, а стоит на " + parameter
     );
   }
 
-  private static GuestSessionFixture guest(ExtensionContext test, int index) {
+  private static GuestSessionFixture guest(ExtensionContext test, int index, boolean useStubs) {
     return new GuestSessionFixture(
         () -> newContext(test),
         created -> {
           BrowserTimeoutExtension.configure(created);
           TraceExtension.startTraceAndSaveToStore(test, "session-" + index, created);
-        }
+        },
+        useStubs
     );
   }
 

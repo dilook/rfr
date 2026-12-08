@@ -1,12 +1,14 @@
 package io.student.rangiffler.session.fixture;
 
 import com.microsoft.playwright.BrowserContext;
-import com.microsoft.playwright.Page;
+import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.session.GuestSession;
+import io.student.rangiffler.utils.TearDown;
 
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -17,9 +19,9 @@ import java.util.function.Supplier;
 public final class GuestSessionFixture implements SessionFixture<GuestSession> {
 
   private final Supplier<BrowserContext> contexts;
-  private final Consumer<BrowserContext> preparation;
+  private final Function<BrowserContext, Optional<GqlStubs>> preparation;
   private final AtomicReference<Optional<BrowserContext>> context;
-  private final AtomicReference<Optional<Page>> opened;
+  private final AtomicReference<Optional<GuestSession>> opened;
 
   public GuestSessionFixture(Supplier<BrowserContext> contexts) {
     this(contexts, created -> {
@@ -27,14 +29,21 @@ public final class GuestSessionFixture implements SessionFixture<GuestSession> {
   }
 
   public GuestSessionFixture(Supplier<BrowserContext> contexts, Consumer<BrowserContext> preparation) {
-    this(contexts, preparation, new AtomicReference<>(Optional.empty()), new AtomicReference<>(Optional.empty()));
+    this(contexts, preparation, false);
+  }
+
+  public GuestSessionFixture(Supplier<BrowserContext> contexts, Consumer<BrowserContext> preparation, boolean useStubs) {
+    this(contexts, created -> {
+      preparation.accept(created);
+      return useStubs ? Optional.of(new GqlStubs(created)) : Optional.empty();
+    }, new AtomicReference<>(Optional.empty()), new AtomicReference<>(Optional.empty()));
   }
 
   private GuestSessionFixture(
       Supplier<BrowserContext> contexts,
-      Consumer<BrowserContext> preparation,
+      Function<BrowserContext, Optional<GqlStubs>> preparation,
       AtomicReference<Optional<BrowserContext>> context,
-      AtomicReference<Optional<Page>> opened
+      AtomicReference<Optional<GuestSession>> opened
   ) {
     this.contexts = contexts;
     this.preparation = preparation;
@@ -44,9 +53,9 @@ public final class GuestSessionFixture implements SessionFixture<GuestSession> {
 
   @Override
   public GuestSession session() {
-    return new GuestSession(opened.get().orElseThrow(
+    return opened.get().orElseThrow(
         () -> new IllegalStateException("Страница гостевой сессии не открыта: create() не вызывался или упал")
-    ));
+    );
   }
 
   @Override
@@ -54,13 +63,17 @@ public final class GuestSessionFixture implements SessionFixture<GuestSession> {
     // Контекст запоминается до подготовки и newPage(): если любой из этих шагов упадёт, close() всё равно закроет контекст.
     BrowserContext created = contexts.get();
     context.set(Optional.of(created));
-    preparation.accept(created);
-    opened.set(Optional.of(created.newPage()));
+    Optional<GqlStubs> stubs = preparation.apply(created);
+    opened.set(Optional.of(new GuestSession(created.newPage(), stubs)));
   }
 
   @Override
   public void close() {
-    opened.set(Optional.empty());
-    context.getAndSet(Optional.empty()).ifPresent(BrowserContext::close);
+    Optional<GqlStubs> stubs = opened.getAndSet(Optional.empty()).flatMap(GuestSession::stubs);
+    Optional<BrowserContext> browser = context.getAndSet(Optional.empty());
+    new TearDown()
+        .with(() -> stubs.ifPresent(GqlStubs::close))
+        .with(() -> browser.ifPresent(BrowserContext::close))
+        .run();
   }
 }
