@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/check-module-versions.py\"",
+            "command": "sh \"$(git rev-parse --show-toplevel)/.codex/hooks/check-module-versions.sh\"",
             "timeout": 10,
             "statusMessage": "Checking module versions"
           }
