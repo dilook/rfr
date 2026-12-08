@@ -21,21 +21,14 @@ public final class PhotoCard {
   public PhotoCard checkThatAriaSnapshot(String description, String country, boolean own, boolean liked, int likes) {
     assertThat(card).matchesAriaSnapshot("""
         - /children: deep-equal
-        - article "%s %s":
-          - img "%s"
-          - text: "%s"
-        %s  - paragraph: "%s"
-          - button "like"[pressed=%s]
-          - paragraph: %d %s
+        - article "%1$s %2$s":
+          - img "%2$s"
+          - text: "%1$s"
+        %3$s  - paragraph: "%2$s"
+          - button "like"[pressed=%4$s]
+          - paragraph: %5$s
         """.formatted(
-        country, description,
-        description.isEmpty() ? country : description,
-        country,
-        own ? "  - button \"Photo actions\"[expanded=false]\n" : "",
-        description,
-        liked,
-        likes,
-        likes == 1 ? "like" : "likes"
+        country, description, own ? "  - button \"Photo actions\"[expanded=false]\n" : "", liked, likesText(likes)
     ));
     return this;
   }
@@ -91,7 +84,11 @@ public final class PhotoCard {
   }
 
   private Locator counter(int likes) {
-    return card.getByText(likes + (likes == 1 ? " like" : " likes"), new Locator.GetByTextOptions().setExact(true));
+    return card.getByText(likesText(likes), new Locator.GetByTextOptions().setExact(true));
+  }
+
+  private String likesText(int likes) {
+    return likes + (likes == 1 ? " like" : " likes");
   }
 
   private Locator button(String name) {
