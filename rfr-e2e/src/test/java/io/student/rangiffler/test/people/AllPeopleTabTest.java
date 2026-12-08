@@ -2,6 +2,7 @@ package io.student.rangiffler.test.people;
 
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.GqlStubs;
@@ -24,5 +25,16 @@ public class AllPeopleTabTest {
     held.release();
     people.table()
         .checkThatLoaderIsHidden();
+  }
+
+  @Test
+  @DisplayName("ARIA-разметка пользователя без связи соответствует снимку")
+  void unrelatedUserShouldMatchAriaSnapshot(@User TestUser viewer, @User TestUser stranger, Page page) {
+    PeopleLogin.open(page, viewer)
+        .clickAllPeopleTab()
+        .searchPeople(stranger.username())
+        .table()
+        .row(stranger.username())
+        .checkThatAriaSnapshot("---", "---", "Russian Federation", FriendStatus.NOT_FRIEND);
   }
 }

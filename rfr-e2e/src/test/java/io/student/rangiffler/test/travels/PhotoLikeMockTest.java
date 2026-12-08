@@ -32,4 +32,14 @@ public class PhotoLikeMockTest {
         .clickLike()
         .checkThatIsLikedWith(1);
   }
+
+  @Test
+  @DisplayName("ARIA-разметка фото после лайка соответствует снимку")
+  void likedPhotoShouldMatchAriaSnapshot(@User TestUser user, Page page) {
+    MockPhoto photo = MockPhoto.AMSTERDAM;
+    TravelsLogin.open(page, user)
+        .photo(photo.description())
+        .clickLike()
+        .checkThatAriaSnapshot(photo.description(), photo.country(), photo.own(), true, 1);
+  }
 }

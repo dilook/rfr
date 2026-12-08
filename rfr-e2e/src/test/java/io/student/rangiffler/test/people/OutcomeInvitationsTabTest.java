@@ -44,6 +44,17 @@ public class OutcomeInvitationsTabTest {
         .clickOutcomeInvitationsTab();
   }
 
+  @Test
+  @DisplayName("ARIA-разметка исходящего приглашения соответствует снимку")
+  void outgoingInvitationShouldMatchAriaSnapshot(@User(outcomeInvitations = 1) TestUser user, Page page) {
+    String username = user.outcomeInvitations().getFirst().username();
+    PeopleLogin.open(page, user)
+        .clickOutcomeInvitationsTab()
+        .table()
+        .row(username)
+        .checkThatAriaSnapshot("---", "---", "Russian Federation", FriendStatus.INVITATION_SENT);
+  }
+
   private static List<String> usernames(List<TestUser> users) {
     return users.stream().map(TestUser::username).toList();
   }

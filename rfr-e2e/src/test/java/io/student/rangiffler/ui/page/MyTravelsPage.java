@@ -75,6 +75,18 @@ public final class MyTravelsPage {
     return this;
   }
 
+  @Step("Проверить ARIA-снимок меню Photo actions")
+  public MyTravelsPage checkThatAriaSnapshot() {
+    assertThat(page.getByRole(AriaRole.MENU, new Page.GetByRoleOptions().setName("Photo actions").setExact(true)))
+        .matchesAriaSnapshot("""
+            - /children: deep-equal
+            - menu "Photo actions":
+              - menuitem "Edit"
+              - menuitem "Delete"
+            """);
+    return this;
+  }
+
   @Step("Проверить, что в ленте {photos} фото")
   public MyTravelsPage checkThatPhotosAre(int photos) {
     assertThat(main.getByRole(AriaRole.ARTICLE)).hasCount(photos);

@@ -97,4 +97,31 @@ public class MyTravelsMockTest {
     travels.photo(MockPhoto.PARIS.description())
         .checkThatLikesAre(MockPhoto.PARIS.likes());
   }
+
+  @Test
+  @DisplayName("ARIA-разметка своего фото соответствует снимку")
+  void ownPhotoShouldMatchAriaSnapshot(@User TestUser user, Page page) {
+    MockPhoto photo = MockPhoto.PARIS;
+    TravelsLogin.open(page, user)
+        .photo(photo.description())
+        .checkThatAriaSnapshot(photo.description(), photo.country(), photo.own(), false, photo.likes());
+  }
+
+  @Test
+  @DisplayName("ARIA-разметка фото друга соответствует снимку")
+  void friendPhotoShouldMatchAriaSnapshot(@User TestUser user, Page page) {
+    MockPhoto photo = MockPhoto.PRAGUE;
+    TravelsLogin.open(page, user)
+        .clickWithFriends()
+        .photo(photo.description())
+        .checkThatAriaSnapshot(photo.description(), photo.country(), photo.own(), false, photo.likes());
+  }
+
+  @Test
+  @DisplayName("ARIA-разметка меню Photo actions соответствует снимку")
+  void photoActionsMenuShouldMatchAriaSnapshot(@User TestUser user, Page page) {
+    MyTravelsPage travels = TravelsLogin.open(page, user);
+    travels.photo(MockPhoto.PARIS.description()).clickPhotoActions();
+    travels.checkThatAriaSnapshot();
+  }
 }

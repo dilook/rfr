@@ -6,6 +6,8 @@ import io.qameta.allure.Step;
 import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.domain.PeopleAction;
 
+import java.util.stream.Collectors;
+
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
 
@@ -55,6 +57,23 @@ public final class PeopleRow {
     return this;
   }
 
+  @Step("Проверить ARIA-снимок строки {this.username} ({first}, {last}, {country}, {status})")
+  public PeopleRow checkThatAriaSnapshot(String first, String last, String country, FriendStatus status) {
+    assertThat(row).matchesAriaSnapshot("""
+        - /children: deep-equal
+        - row "%1$s %2$s %3$s %4$s %5$s":
+          - rowheader "%1$s"
+          - cell "%1$s"
+          - cell "%2$s"
+          - cell "%3$s"
+          - cell "%4$s"
+          - cell "%5$s":
+        %6$s""".formatted(
+        username, first, last, country, status.controlsText(), controlsSnapshot(status)
+    ));
+    return this;
+  }
+
   @Step("Проверить, что строка {this.username} показывает статус {status}")
   public PeopleRow checkThatStatus(FriendStatus status) {
     assertAll(
@@ -72,6 +91,16 @@ public final class PeopleRow {
         }
     );
     return this;
+  }
+
+  private String controlsSnapshot(FriendStatus status) {
+    return status.actions().stream()
+        .map(action -> "- button \"%s\"".formatted(action))
+        .collect(Collectors.joining(
+            "\n",
+            status.waitingLabel().map(label -> "- text: " + label + "\n").orElse(""),
+            ""
+        )).indent(4);
   }
 
   private Locator button(PeopleAction action) {

@@ -41,6 +41,17 @@ public class FriendsTabTest {
         .checkThatIsEmpty();
   }
 
+  @Test
+  @DisplayName("ARIA-разметка друга соответствует снимку")
+  void friendShouldMatchAriaSnapshot(@User(friends = 1) TestUser user, Page page) {
+    String username = user.friends().getFirst().username();
+    PeopleLogin.open(page, user)
+        .clickFriendsTab()
+        .table()
+        .row(username)
+        .checkThatAriaSnapshot("---", "---", "Russian Federation", FriendStatus.FRIEND);
+  }
+
   private static List<String> usernames(List<TestUser> users) {
     return users.stream().map(TestUser::username).toList();
   }

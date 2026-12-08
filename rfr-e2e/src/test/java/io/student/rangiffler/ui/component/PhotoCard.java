@@ -17,6 +17,29 @@ public final class PhotoCard {
     this.description = description;
   }
 
+  @Step("Проверить ARIA-снимок фото {description} ({country}, своё: {own}, лайкнуто: {liked}, лайков: {likes})")
+  public PhotoCard checkThatAriaSnapshot(String description, String country, boolean own, boolean liked, int likes) {
+    assertThat(card).matchesAriaSnapshot("""
+        - /children: deep-equal
+        - article "%s %s":
+          - img "%s"
+          - text: "%s"
+        %s  - paragraph: "%s"
+          - button "like"[pressed=%s]
+          - paragraph: %d %s
+        """.formatted(
+        country, description,
+        description.isEmpty() ? country : description,
+        country,
+        own ? "  - button \"Photo actions\"[expanded=false]\n" : "",
+        description,
+        liked,
+        likes,
+        likes == 1 ? "like" : "likes"
+    ));
+    return this;
+  }
+
   @Step("Проверить, что карточка фото {this.description} отсутствует в ленте")
   public PhotoCard checkThatIsAbsent() {
     assertThat(card).hasCount(0);
