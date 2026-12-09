@@ -1,15 +1,61 @@
 approval_policy = "on-request"
 approvals_reviewer = "auto_review"
 
- [mcp_servers.playwright]
-  command = "npx"
-  args = ["-y", "@playwright/mcp@latest"]
+[mcp_servers.playwright]
+command = "npx"
+args = ["-y", "@playwright/mcp@latest"]
 
- [mcp_servers.amplicode]
-  url = "http://127.0.0.1:64444/stream"
+[mcp_servers.amplicode]
+url = "http://127.0.0.1:64444/stream"
 
- [mcp_servers.openide]
-  url = "http://127.0.0.1:64343/stream"
+[mcp_servers.openide]
+url = "http://127.0.0.1:64343/stream"
 
- [mcp_servers.openide.env_http_headers]
-  IJ_MCP_LAUNCH_ORIGIN = "IJ_MCP_LAUNCH_ORIGIN"
+[mcp_servers.openide.env_http_headers]
+IJ_MCP_LAUNCH_ORIGIN = "IJ_MCP_LAUNCH_ORIGIN"
+
+[[hooks.Stop]]
+
+[[hooks.Stop.hooks]]
+type = "command"
+command = 'sh "$(git rev-parse --show-toplevel)/.codex/hooks/check-module-versions.sh"'
+timeout = 10
+statusMessage = "Checking module versions"
+
+[[hooks.PostToolUse]]
+matcher = "Write|Edit"
+
+[[hooks.PostToolUse.hooks]]
+type = "command"
+command = 'bash "$(git rev-parse --show-toplevel)/.codex/hooks/compile.sh"'
+timeout = 180
+statusMessage = "Compiling the edited module"
+
+[[hooks.PostToolUse]]
+matcher = "Bash"
+
+[[hooks.PostToolUse.hooks]]
+type = "command"
+command = 'bash "$(git rev-parse --show-toplevel)/.codex/hooks/module-context.sh"'
+timeout = 10
+
+[[hooks.PostCompact]]
+
+[[hooks.PostCompact.hooks]]
+type = "command"
+command = 'bash "$(git rev-parse --show-toplevel)/.codex/hooks/module-context.sh"'
+timeout = 10
+
+[[hooks.PreToolUse]]
+matcher = "^Bash$"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = 'python3 "$(git rev-parse --show-toplevel)/.codex/hooks/permissions.py"'
+
+[[hooks.PermissionRequest]]
+matcher = "^Bash$"
+
+[[hooks.PermissionRequest.hooks]]
+type = "command"
+command = 'python3 "$(git rev-parse --show-toplevel)/.codex/hooks/permissions.py"'
