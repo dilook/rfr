@@ -11,11 +11,15 @@
 
 ## Создание Page Objects
 
-Используйте навык `rfr-page-objects` (`.claude/skills/rfr-page-objects/SKILL.md`) для создания Page Objects.
+Используйте навык [rfr-page-objects](../.agents/skills/rfr-page-objects/SKILL.md) для создания Page Objects.
 
 ## Тестовые данные
 
-Используйте навык `rfr-test-data` (`.claude/skills/rfr-test-data/SKILL.md`) для пользователей, связей, новых предусловий `@User` и SQL-клиентов; ревью таких изменений — навык `rfr-test-review` или агент `test-reviewer`.
+Используйте навык [rfr-test-data](../.agents/skills/rfr-test-data/SKILL.md) для пользователей, связей, новых предусловий `@User` и SQL-клиентов.
+
+## Ревью тестов
+
+Для ревью тестовых данных, Page Objects, ARIA-снимков и скриншотных тестов используйте навык [rfr-test-review](../.agents/skills/rfr-test-review/SKILL.md) или агента `test-reviewer`.
 
 ## Архитектура проекта
 
