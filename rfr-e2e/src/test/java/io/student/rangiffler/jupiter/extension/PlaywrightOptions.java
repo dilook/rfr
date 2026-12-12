@@ -14,7 +14,7 @@ public final class PlaywrightOptions implements OptionsFactory {
   @Override
   public Options getOptions() {
     return new Options()
-        .setBrowserName("chromium")
+        .setBrowserName(TestConfig.browser())
         .setHeadless(TestConfig.headless())
         .setBaseUrl(TestConfig.frontUrl())
         .setTestIdAttribute("data-test-id")
