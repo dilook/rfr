@@ -6,8 +6,6 @@ import com.github.romankh3.image.comparison.model.ImageComparisonState;
 import io.student.rangiffler.config.TestConfig;
 
 import javax.imageio.ImageIO;
-import java.awt.*;
-import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -52,8 +50,7 @@ public final class ScreenshotAssertions {
     if (state == ImageComparisonState.SIZE_MISMATCH) {
       String message = "Screenshot '%s' has dimensions %d×%d (expected %d×%d)"
           .formatted(name, actual.getWidth(), actual.getHeight(), expected.getWidth(), expected.getHeight());
-      throw new ScreenshotMismatchError(message,
-          new ScreenshotDiff(name, baseline, screenshot, png(name, sideBySide(expected, actual))));
+      throw new ScreenshotMismatchError(message, new ScreenshotDiff(name, baseline, screenshot, screenshot));
     }
     if (state == ImageComparisonState.MISMATCH) {
       String message = "Screenshot '%s' differs from its baseline (pixel colour tolerance %.2f%%, average colour difference %.2f%%)"
@@ -72,19 +69,6 @@ public final class ScreenshotAssertions {
     } catch (IOException e) {
       throw new UncheckedIOException("Could not encode the difference for screenshot '%s' as PNG".formatted(name), e);
     }
-  }
-
-  private BufferedImage sideBySide(BufferedImage expected, BufferedImage actual) {
-    BufferedImage difference = new BufferedImage(expected.getWidth() + actual.getWidth(),
-        Math.max(expected.getHeight(), actual.getHeight()), BufferedImage.TYPE_INT_ARGB);
-    Graphics2D graphics = difference.createGraphics();
-    try {
-      graphics.drawRenderedImage(expected, new AffineTransform());
-      graphics.drawRenderedImage(actual, AffineTransform.getTranslateInstance(expected.getWidth(), 0));
-    } finally {
-      graphics.dispose();
-    }
-    return difference;
   }
 
   private byte[] baseline(String name, byte[] screenshot) {

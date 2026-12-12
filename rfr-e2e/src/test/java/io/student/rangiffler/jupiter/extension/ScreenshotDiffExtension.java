@@ -45,7 +45,7 @@ public final class ScreenshotDiffExtension implements AfterTestExecutionCallback
           {"expected":"%s","actual":"%s","diff":"%s"}
           """.formatted(dataUrl(diff.expected()), dataUrl(diff.actual()), dataUrl(diff.diff()));
       Allure.attachment("Screenshot diff for '%s'".formatted(diff.name()), "application/vnd.allure.image.diff",
-          content, AttachmentOptions.withFileExtension(".json"));
+          content, AttachmentOptions.withFileExtension("imagediff"));
     } catch (RuntimeException e) {
       mismatch.addSuppressed(e);
     }

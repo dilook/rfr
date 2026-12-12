@@ -139,9 +139,10 @@ class ScreenshotDiffExtensionTest {
   }
 
   private DiffAttachment expected(String name, int width) throws IOException {
+    String actual = dataUrl(png(width, 19));
     String content = """
         {"expected":"%s","actual":"%s","diff":"%s"}
-        """.formatted(dataUrl(png(17, 13)), dataUrl(png(width, 19)), dataUrl(png(17 + width, 19)));
+        """.formatted(dataUrl(png(17, 13)), actual, actual);
     return new DiffAttachment("Screenshot diff for '%s'".formatted(name), "application/vnd.allure.image.diff",
         JsonMapper.shared().readTree(content));
   }
