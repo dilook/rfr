@@ -3,6 +3,8 @@ package io.student.rangiffler.ui.page;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.ScreenshotAnimations;
+import com.microsoft.playwright.options.ScreenshotCaret;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.domain.Notification;
@@ -10,6 +12,8 @@ import io.student.rangiffler.ui.component.HeaderComponent;
 import io.student.rangiffler.ui.component.PhotoCard;
 import io.student.rangiffler.ui.component.SidebarComponent;
 import io.student.rangiffler.ui.component.Snackbar;
+import io.student.rangiffler.visual.BaselineStore;
+import io.student.rangiffler.visual.ScreenshotAssertions;
 
 import java.util.regex.Pattern;
 
@@ -90,6 +94,20 @@ public final class MyTravelsPage {
   @Step("Проверить, что в ленте {photos} фото")
   public MyTravelsPage checkThatPhotosAre(int photos) {
     assertThat(main.getByRole(AriaRole.ARTICLE)).hasCount(photos);
+    return this;
+  }
+
+  @Step("Сравнить скриншот ленты My Travels с эталоном {name}")
+  public MyTravelsPage checkThatCardsScreenshot(String name) {
+    Locator feed = main.locator("[aria-busy]");
+    assertAll(
+        "Фотолента My Travels не готова к съёмке",
+        () -> assertThat(feed).hasAttribute("aria-busy", "false"),
+        () -> feed.locator("img").all().forEach(image -> assertThat(image).hasJSProperty("complete", true))
+    );
+    new ScreenshotAssertions(BaselineStore.current()).assertMatchesBaseline(name, feed.screenshot(
+        new Locator.ScreenshotOptions().setAnimations(ScreenshotAnimations.DISABLED).setCaret(ScreenshotCaret.HIDE)
+    ));
     return this;
   }
 
