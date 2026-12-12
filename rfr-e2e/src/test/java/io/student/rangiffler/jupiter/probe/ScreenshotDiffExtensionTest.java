@@ -24,6 +24,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import javax.imageio.ImageIO;
+import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -49,6 +50,16 @@ class ScreenshotDiffExtensionTest {
         List.of(expected("header", 23)),
         attachments(run(DirectMismatchSample.class, directory), directory),
         "В Allure не сохранилось ожидаемое вложение для несовпавшего скриншота"
+    );
+  }
+
+  @Test
+  @DisplayName("При одинаковых размерах снимков ImageDiff выделяет изменённый участок красной рамкой")
+  void pixelMismatchShouldHighlightTheChangedArea(@TempDir Path directory) throws IOException {
+    assertEquals(
+        List.of(expected("header", patch(Color.WHITE), patch(Color.RED))),
+        attachments(run(PixelMismatchSample.class, directory), directory),
+        "В ImageDiff изменённый участок не выделен красной рамкой"
     );
   }
 
@@ -139,10 +150,14 @@ class ScreenshotDiffExtensionTest {
   }
 
   private DiffAttachment expected(String name, int width) throws IOException {
-    String actual = dataUrl(png(width, 19));
+    byte[] actual = png(width, 19);
+    return expected(name, actual, actual);
+  }
+
+  private DiffAttachment expected(String name, byte[] actual, byte[] diff) throws IOException {
     String content = """
         {"expected":"%s","actual":"%s","diff":"%s"}
-        """.formatted(dataUrl(png(17, 13)), actual, actual);
+        """.formatted(dataUrl(png(17, 13)), dataUrl(actual), dataUrl(diff));
     return new DiffAttachment("Screenshot diff for '%s'".formatted(name), "application/vnd.allure.image.diff",
         JsonMapper.shared().readTree(content));
   }
@@ -152,8 +167,22 @@ class ScreenshotDiffExtensionTest {
   }
 
   private static byte[] png(int width, int height) throws IOException {
+    return png(new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB));
+  }
+
+  private static byte[] patch(Color border) throws IOException {
+    BufferedImage image = new BufferedImage(17, 13, BufferedImage.TYPE_INT_ARGB);
+    for (int y = 3; y <= 9; y++) {
+      for (int x = 4; x <= 12; x++) {
+        image.setRGB(x, y, (x == 4 || x == 12 || y == 3 || y == 9 ? border : Color.WHITE).getRGB());
+      }
+    }
+    return png(image);
+  }
+
+  private static byte[] png(BufferedImage image) throws IOException {
     ByteArrayOutputStream output = new ByteArrayOutputStream();
-    if (!ImageIO.write(new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB), "png", output)) {
+    if (!ImageIO.write(image, "png", output)) {
       throw new IOException("Could not encode the probe image as PNG");
     }
     return output.toByteArray();
@@ -177,6 +206,16 @@ class ScreenshotDiffExtensionTest {
     @Test
     void test() throws IOException {
       compare("header", 23);
+    }
+  }
+
+  @ProbeTarget
+  @ExtendWith(ScreenshotDiffExtension.class)
+  static class PixelMismatchSample {
+
+    @Test
+    void test() throws IOException {
+      new ScreenshotAssertions(BaselineStore.current(), 0.03, false).assertMatchesBaseline("header", patch(Color.WHITE));
     }
   }
 
