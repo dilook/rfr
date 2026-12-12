@@ -46,7 +46,7 @@ public final class BaselineStore {
     }
   }
 
-  private Path file(String name) {
+  Path file(String name) {
     if (name.isBlank() || name.contains("/") || name.contains("\\") || name.contains(":")) {
       throw new IllegalArgumentException("Invalid baseline screenshot name '%s'".formatted(name));
     }

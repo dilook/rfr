@@ -159,7 +159,7 @@ class ScreenshotDiffExtensionTest {
   }
 
   private static void compare(String name, int width) throws IOException {
-    new ScreenshotAssertions(BaselineStore.current(), 0.03).assertMatchesBaseline(name, png(width, 19));
+    new ScreenshotAssertions(BaselineStore.current(), 0.03, false).assertMatchesBaseline(name, png(width, 19));
   }
 
   private static ScreenshotMismatchError mismatch() {

@@ -103,6 +103,10 @@ public final class TestConfig {
     return get("screenshot.dir", "src/test/resources/screenshots");
   }
 
+  public static boolean updateScreenshots() {
+    return Boolean.parseBoolean(get("updateScreenshots", "false"));
+  }
+
   private static String get(String key, String defaultValue) {
     String property = System.getProperty(PROPERTY_PREFIX + key);
     if (property != null && !property.isBlank()) {

@@ -3,6 +3,7 @@ package io.student.rangiffler.visual;
 import com.github.romankh3.image.comparison.ImageComparison;
 import com.github.romankh3.image.comparison.model.ImageComparisonResult;
 import com.github.romankh3.image.comparison.model.ImageComparisonState;
+import io.student.rangiffler.config.TestConfig;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
@@ -19,24 +20,35 @@ public final class ScreenshotAssertions {
 
   private final BaselineStore store;
   private final double tolerance;
+  private final boolean update;
 
   public ScreenshotAssertions(BaselineStore store) {
     this(store, 0);
   }
 
   public ScreenshotAssertions(BaselineStore store, double tolerance) {
+    this(store, tolerance, TestConfig.updateScreenshots());
+  }
+
+  public ScreenshotAssertions(BaselineStore store, double tolerance, boolean update) {
     this.store = store;
     this.tolerance = tolerance;
+    this.update = update;
   }
 
   public void assertMatchesBaseline(String name, byte[] screenshot) {
-    byte[] baseline = baseline(name);
+    byte[] baseline = baseline(name, screenshot);
     BufferedImage expected = image(baseline, "baseline screenshot '%s'".formatted(name));
     BufferedImage actual = image(screenshot, "actual screenshot '%s'".formatted(name));
     ImageComparisonResult result = new ImageComparison(expected, actual)
         .setPixelToleranceLevel(tolerance)
         .compareImages();
     ImageComparisonState state = result.getImageComparisonState();
+    if (state != ImageComparisonState.MATCH && update) {
+      store.write(name, screenshot);
+      throw new BaselineWrittenException("Baseline screenshot '%s' was updated at %s"
+          .formatted(name, store.file(name).toAbsolutePath()));
+    }
     if (state == ImageComparisonState.SIZE_MISMATCH) {
       String message = "Screenshot '%s' has dimensions %d×%d (expected %d×%d)"
           .formatted(name, actual.getWidth(), actual.getHeight(), expected.getWidth(), expected.getHeight());
@@ -75,13 +87,19 @@ public final class ScreenshotAssertions {
     return difference;
   }
 
-  private byte[] baseline(String name) {
+  private byte[] baseline(String name, byte[] screenshot) {
     try {
       return store.read(name);
     } catch (UncheckedIOException e) {
       if (e.getCause() instanceof NoSuchFileException missing) {
+        Path path = Path.of(missing.getFile()).toAbsolutePath();
+        if (update) {
+          image(screenshot, "actual screenshot '%s'".formatted(name));
+          store.write(name, screenshot);
+          throw new BaselineWrittenException("Baseline screenshot '%s' was created at %s".formatted(name, path));
+        }
         throw new MissingBaselineException("Baseline screenshot '%s' is missing at %s"
-            .formatted(name, Path.of(missing.getFile()).toAbsolutePath()));
+            .formatted(name, path));
       }
       throw e;
     }
