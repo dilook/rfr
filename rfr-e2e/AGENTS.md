@@ -3,6 +3,12 @@
 - UI-тесты на Playwright Java: классы помечаются `@UiTest` (`jupiter/annotation`; внутри `@Tag("ui")`, `@UsePlaywright(PlaywrightOptions.class)` и `BrowserTimeoutExtension` — тайм-ауты Playwright: действий `rfr.action.timeout`, 5 с, и переходов `rfr.navigation.timeout`, 30 с; `TraceExtension` — трасса Playwright со скриншотами, снапшотами и исходниками из `PLAYWRIGHT_JAVA_SRC`, который задаёт таска `e2e`, для каждого контекста браузера теста, которая сохраняется в `rfr.trace.dir`, по умолчанию `build/traces/<пакет.Класс>.<метод>-<хеш>-<метка>.zip`, и прикладывается к Allure вложением `<метка>.zip` только у упавших тестов, но не у прерванных; метка контекста `@UsePlaywright` — `test`, контекста сессии — `session-<индекс параметра>`; старые трассы не удаляются; открыть — `./gradlew :rfr-e2e:showTrace -Ptrace=<путь от rfr-e2e>`), `Page` приходит параметром теста. Таска `e2e` запускает только классы с тегом `ui`: без `@UiTest` UI-тест в `e2e` не попадёт.
 - Настройки — `config/TestConfig`:system property `rfr.<key>` → env `RFR_<KEY>` → default; из Gradle — `-Prfr.<key>=…`. Подробности — `rfr-e2e/README.md`.
 
+## Скриншотные тесты
+
+- В пакете `visual` класс `BaselineStore` хранит эталоны отдельно для каждой пары ОС и браузера, а `ScreenshotAssertions` сравнивает скриншоты с эталонами.
+- `@UiTest` подключает `ScreenshotDiffExtension`. При `ScreenshotMismatchError` расширение прикладывает ImageDiff к отчёту Allure.
+- Создавайте и обновляйте эталоны с флагом `-Prfr.updateScreenshots=true` только по явному запросу пользователя.
+
 ## Создание Page Objects
 
 Используйте навык `rfr-page-objects` (`.claude/skills/rfr-page-objects/SKILL.md`) для создания Page Objects.
@@ -13,7 +19,7 @@
 
 ## Архитектура проекта
 
-- Структура пакетов — `rfr-e2e/README.md`, раздел «Архитектура»: `config`, `jupiter`, `data`, `stand`, `session`, `domain`, `network`, `utils`, `ui`, `test`. Новые классы кладутся в существующие пакеты.
+- Структура пакетов — `rfr-e2e/README.md`, раздел «Архитектура»: `config`, `jupiter`, `data`, `stand`, `session`, `domain`, `network`, `utils`, `ui`, `visual`, `test`. Новые классы кладутся в существующие пакеты.
 - Готовый пользователь — параметр `@User TestUser user` (аннотация в `jupiter/annotation` сама подключает `jupiter/extension/UserExtension`); связи — атрибуты `friends`, `incomeInvitations`, `outcomeInvitations`, связанные пользователи — в одноимённых списках `TestUser`.
 - Пользователь из пула заранее заведённых — параметр `@StaticUser TestUser user` (`UsersQueueExtension`, `StaticUserFixture`): берётся из общей очереди с таймаутом и возвращается в неё после теста; в БД ничего не создаётся и не удаляется.
 - Дополнительная сессия браузера — параметр `@Session @User UserSession` (пользователь из `@User` уже вошёл через UI в своём контексте, `openMyTravels()`) или `@Session GuestSession` (контекст без входа, `welcomePage()`). `Page page` теста остаётся за `@UsePlaywright`. Пользователя сессии создаёт и удаляет `UserExtension`, а контекст — фикстура из `session/fixture`, которую `SessionExtension` создаёт в `beforeTestExecution` и кладёт в Store. Трассу контекста сессии `SessionExtension` запускает через `TraceExtension.startTraceAndSaveToStore()` сразу после создания контекста, до входа, — только если у теста подключён `TraceExtension` (`@UiTest`), без него трасс сессий нет, — и останавливает через `TraceExtension.stopTraceAndAttachToReport()` в `afterTestExecution`; Store трасс принадлежит только `TraceExtension`.
