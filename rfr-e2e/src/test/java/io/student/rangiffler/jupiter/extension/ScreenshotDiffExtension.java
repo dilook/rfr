@@ -11,31 +11,34 @@ import org.opentest4j.MultipleFailuresError;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.IdentityHashMap;
-import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Stream;
 
 public final class ScreenshotDiffExtension implements AfterTestExecutionCallback {
 
   @Override
   public void afterTestExecution(ExtensionContext context) {
-    context.getExecutionException().ifPresent(
-        failure -> attachDiffs(failure, Collections.newSetFromMap(new IdentityHashMap<>()))
-    );
+    context.getExecutionException().stream()
+        .flatMap(failure -> failures(failure, Collections.newSetFromMap(new IdentityHashMap<>())))
+        .filter(ScreenshotMismatchError.class::isInstance)
+        .map(ScreenshotMismatchError.class::cast)
+        .forEach(this::attachDiff);
   }
 
-  private void attachDiffs(Throwable failure, Set<Throwable> failures) {
-    if (!failures.add(failure)) {
-      return;
+  private Stream<Throwable> failures(Throwable failure, Set<Throwable> visited) {
+    if (!visited.add(failure)) {
+      return Stream.empty();
     }
-    if (failure instanceof MultipleFailuresError multiple) {
-      multiple.getFailures().forEach(nested -> attachDiffs(nested, failures));
-    } else if (failure instanceof ScreenshotMismatchError mismatch) {
-      attachDiff(mismatch);
-    }
-    for (Throwable suppressed : failure.getSuppressed()) {
-      attachDiffs(suppressed, failures);
-    }
-    Optional.ofNullable(failure.getCause()).ifPresent(cause -> attachDiffs(cause, failures));
+    Stream<Throwable> group = failure instanceof MultipleFailuresError multiple
+        ? multiple.getFailures().stream()
+        : Stream.empty();
+    return Stream.concat(
+        Stream.of(failure),
+        Stream.of(group, Stream.of(failure.getSuppressed()), Stream.ofNullable(failure.getCause()))
+            .flatMap(Function.identity())
+            .flatMap(nested -> failures(nested, visited))
+    );
   }
 
   private void attachDiff(ScreenshotMismatchError mismatch) {
