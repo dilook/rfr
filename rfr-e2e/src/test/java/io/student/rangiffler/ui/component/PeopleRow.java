@@ -62,8 +62,8 @@ public final class PeopleRow {
     assertThat(row).matchesAriaSnapshot("""
         - /children: deep-equal
         - row "%1$s %2$s %3$s %4$s %5$s":
+          - cell
           - rowheader "%1$s"
-          - cell "%1$s"
           - cell "%2$s"
           - cell "%3$s"
           - cell "%4$s"

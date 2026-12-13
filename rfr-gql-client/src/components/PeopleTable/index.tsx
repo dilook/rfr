@@ -117,10 +117,10 @@ export const PeopleTable: FC<PeopleTableInterface> = ({
                         <TableBody>
                             {data.map((row: User) => (
                                     <TableRow key={row.id} hover tabIndex={-1} data-test-id="people-row">
-                                        <TableCell component="th" scope="row" aria-labelledby={`people-username-${row.id}`} sx={{py: 1}}>
+                                        <TableCell sx={{py: 1}}>
                                             <Avatar src={row.avatar}/>
                                         </TableCell>
-                                        <TableCell id={`people-username-${row.id}`} sx={{fontWeight: 600}}>{row.username}</TableCell>
+                                        <TableCell component="th" scope="row" sx={{fontWeight: 600}}>{row.username}</TableCell>
                                         <TableCell>{row.firstname ?? "---"}</TableCell>
                                         <TableCell>{row.surname ?? "---"}</TableCell>
                                         <TableCell><Location user={row}/></TableCell>
