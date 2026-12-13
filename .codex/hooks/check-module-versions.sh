@@ -3,6 +3,8 @@ set -eu
 
 cd "$(dirname "$0")/../.."
 active=$(jaq -r '.stop_hook_active // false')
+main=$(git symbolic-ref -q --short refs/remotes/origin/HEAD || printf 'master')
+base=$(git merge-base HEAD "$main")
 
 version() {
   case "$1" in
@@ -21,11 +23,16 @@ version() {
 }
 
 check_module() {
-  changes=$(git status --porcelain=v1 --no-renames --untracked-files=all -- "$1" ':(exclude,glob,icase)**/*.md') || return
-  [ -n "$changes" ] || return 0
+  exclude=':(exclude,glob,icase)**/*.md'
+  if git diff --quiet "$base" -- "$1" "$exclude"; then
+    untracked=$(git ls-files --others --exclude-standard -- "$1" "$exclude") || return
+    [ -n "$untracked" ] || return 0
+  else
+    [ "$?" -eq 1 ] || return 1
+  fi
   manifest=$2
   path=$1/$manifest
-  if ! baseline=$(git show "HEAD:$path") ||
+  if ! baseline=$(git show "$base:$path") ||
      ! previous=$(printf '%s\n' "$baseline" | version "$manifest") ||
      ! actual=$(version "$manifest" < "$path"); then
     printf '%s: не удалось проверить версию, ожидался формат X.Y.Z\n' "$path"
