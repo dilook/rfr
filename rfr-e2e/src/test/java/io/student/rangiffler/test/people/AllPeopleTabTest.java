@@ -35,6 +35,6 @@ public class AllPeopleTabTest {
         .searchPeople(stranger.username())
         .table()
         .row(stranger.username())
-        .checkThatAriaSnapshot("---", "---", "Russian Federation", FriendStatus.NOT_FRIEND);
+        .checkThatAriaSnapshot("Russian Federation", FriendStatus.NOT_FRIEND);
   }
 }

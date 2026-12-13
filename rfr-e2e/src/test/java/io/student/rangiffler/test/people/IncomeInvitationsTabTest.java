@@ -52,7 +52,7 @@ public class IncomeInvitationsTabTest {
         .clickIncomeInvitationsTab()
         .table()
         .row(username)
-        .checkThatAriaSnapshot("---", "---", "Russian Federation", FriendStatus.INVITATION_RECEIVED);
+        .checkThatAriaSnapshot("Russian Federation", FriendStatus.INVITATION_RECEIVED);
   }
 
   private static List<String> usernames(List<TestUser> users) {

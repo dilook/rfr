@@ -49,7 +49,7 @@ public class FriendsTabTest {
         .clickFriendsTab()
         .table()
         .row(username)
-        .checkThatAriaSnapshot("---", "---", "Russian Federation", FriendStatus.FRIEND);
+        .checkThatAriaSnapshot("Russian Federation", FriendStatus.FRIEND);
   }
 
   private static List<String> usernames(List<TestUser> users) {

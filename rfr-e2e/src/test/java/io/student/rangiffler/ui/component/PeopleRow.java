@@ -57,6 +57,11 @@ public final class PeopleRow {
     return this;
   }
 
+  @Step("Проверить ARIA-снимок строки {this.username} без имени и фамилии ({country}, {status})")
+  public PeopleRow checkThatAriaSnapshot(String country, FriendStatus status) {
+    return checkThatAriaSnapshot("---", "---", country, status);
+  }
+
   @Step("Проверить ARIA-снимок строки {this.username} ({first}, {last}, {country}, {status})")
   public PeopleRow checkThatAriaSnapshot(String first, String last, String country, FriendStatus status) {
     assertThat(row).matchesAriaSnapshot("""

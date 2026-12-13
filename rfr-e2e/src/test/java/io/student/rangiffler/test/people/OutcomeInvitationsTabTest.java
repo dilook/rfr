@@ -52,7 +52,7 @@ public class OutcomeInvitationsTabTest {
         .clickOutcomeInvitationsTab()
         .table()
         .row(username)
-        .checkThatAriaSnapshot("---", "---", "Russian Federation", FriendStatus.INVITATION_SENT);
+        .checkThatAriaSnapshot("Russian Federation", FriendStatus.INVITATION_SENT);
   }
 
   private static List<String> usernames(List<TestUser> users) {
