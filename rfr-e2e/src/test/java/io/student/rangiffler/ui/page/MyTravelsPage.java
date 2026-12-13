@@ -99,7 +99,7 @@ public final class MyTravelsPage {
 
   @Step("Сравнить скриншот ленты My Travels с эталоном {name}")
   public MyTravelsPage checkThatCardsScreenshot(String name) {
-    Locator feed = main.locator("[aria-busy]");
+    Locator feed = main.getByTestId("photo-feed");
     assertAll(
         "Фотолента My Travels не готова к съёмке",
         () -> assertThat(feed).hasAttribute("aria-busy", "false"),
