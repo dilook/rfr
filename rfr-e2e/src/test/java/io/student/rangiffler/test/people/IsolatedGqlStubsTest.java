@@ -34,7 +34,7 @@ public class IsolatedGqlStubsTest {
 
   @Test
   @DisplayName("Стаб основного контекста контекста не влияет на контекст другой сессии")
-  void mainStubShouldNotAffectSessionContextTest(Page page, GqlStubs aliceStub, @User TestUser alice, @Session @User UserSession bob) {
+  void mainStubShouldNotAffectSessionContextTest(Page page, GqlStubs aliceStub, @User TestUser alice, @Session(useStubs = true) @User UserSession bob) {
     aliceStub.shouldReturnBody("GetFriends", "/graphql/get-friends-with-stub-friend.json");
     PeopleLogin.open(page, alice)
         .clickFriendsTab()
