@@ -80,10 +80,13 @@ public final class ScreenshotAssertions {
         if (update) {
           image(screenshot, "actual screenshot '%s'".formatted(name));
           store.write(name, screenshot);
-          throw new BaselineWrittenException("Baseline screenshot '%s' was created at %s".formatted(name, path));
+          throw new BaselineWrittenException("Baseline screenshot '%s' was created at %s — review it in the pull request"
+              .formatted(name, path));
         }
-        throw new MissingBaselineException("Baseline screenshot '%s' is missing at %s"
-            .formatted(name, path));
+        throw new MissingBaselineException(
+            "Baseline screenshot '%s' is missing at %s — rerun this Gradle test with -Prfr.updateScreenshots=true to create it"
+                .formatted(name, path)
+        );
       }
       throw e;
     }
