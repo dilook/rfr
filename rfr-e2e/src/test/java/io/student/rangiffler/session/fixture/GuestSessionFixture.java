@@ -72,8 +72,8 @@ public final class GuestSessionFixture implements SessionFixture<GuestSession> {
     Optional<GqlStubs> stubs = opened.getAndSet(Optional.empty()).flatMap(GuestSession::stubs);
     Optional<BrowserContext> browser = context.getAndSet(Optional.empty());
     new TearDown()
-        .with(() -> browser.ifPresent(BrowserContext::close))
         .with(() -> stubs.ifPresent(GqlStubs::close))
+        .with(() -> browser.ifPresent(BrowserContext::close))
         .run();
   }
 }
