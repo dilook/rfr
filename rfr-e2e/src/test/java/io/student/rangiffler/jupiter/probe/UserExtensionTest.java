@@ -41,8 +41,8 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 class UserExtensionTest {
 
-  private static final AuthUserDbClient AUTH_USER_DB_CLIENT = new AuthUserDbClient();
-  private static final ApiUserDbClient API_USER_DB_CLIENT = new ApiUserDbClient();
+  static final AuthUserDbClient AUTH_USER_DB_CLIENT = new AuthUserDbClient();
+  static final ApiUserDbClient API_USER_DB_CLIENT = new ApiUserDbClient();
 
   @Test
   @DisplayName("Пользователь из @User есть в обеих БД во время теста")
@@ -315,7 +315,7 @@ class UserExtensionTest {
     return Arrays.stream(joined.split(",")).filter(value -> !value.isEmpty()).toList();
   }
 
-  private static String joined(List<TestUser> users) {
+  static String joined(List<TestUser> users) {
     return String.join(",", users.stream().map(TestUser::username).toList());
   }
 
@@ -351,118 +351,6 @@ class UserExtensionTest {
     }
   }
 
-  @ProbeTarget
-  static class CreatedUser {
-
-    @Test
-    void test(@User TestUser user, TestReporter reporter) {
-      reporter.publishEntry(Map.of(
-          "username", user.username(),
-          "auth", String.valueOf(AUTH_USER_DB_CLIENT.userExists(user.username())),
-          "api", String.valueOf(API_USER_DB_CLIENT.userExists(user.username()))
-      ));
-    }
-  }
-
-  @ProbeTarget
-  static class FailedUser {
-
-    @Test
-    void test(@User TestUser user, TestReporter reporter) {
-      reporter.publishEntry("username", user.username());
-      fail("Образец падает намеренно");
-    }
-  }
-
-  @ProbeTarget
-  static class TwoUsers {
-
-    @Test
-    void test(@User TestUser first, @User TestUser second, TestReporter reporter) {
-      reporter.publishEntry(Map.of("first", first.username(), "second", second.username()));
-    }
-  }
-
-  @ProbeTarget
-  static class UserWithFriendsAndInvitations {
-
-    @Test
-    void test(@User(friends = 2, incomeInvitations = 1) TestUser user, TestReporter reporter) {
-      reporter.publishEntry(Map.of(
-          "username", user.username(),
-          "friends", joined(user.friends()),
-          "incomeInvitations", joined(user.incomeInvitations())
-      ));
-    }
-  }
-
-  @ProbeTarget
-  static class UserWithOutcomeInvitations {
-
-    @Test
-    void test(@User(outcomeInvitations = 3) TestUser user, TestReporter reporter) {
-      reporter.publishEntry(Map.of(
-          "username", user.username(),
-          "outcomeInvitations", joined(user.outcomeInvitations())
-      ));
-    }
-  }
-
-  @ProbeTarget
-  static class UserWithAllRelations {
-
-    @Test
-    void test(@User(friends = 1, incomeInvitations = 1, outcomeInvitations = 1) TestUser user, TestReporter reporter) {
-      reporter.publishEntry(Map.of(
-          "username", user.username(),
-          "friends", joined(user.friends()),
-          "incomeInvitations", joined(user.incomeInvitations()),
-          "outcomeInvitations", joined(user.outcomeInvitations())
-      ));
-    }
-  }
-
-  @ProbeTarget
-  static class UserWithOneOutcomeInvitation {
-
-    @Test
-    void test(@User(outcomeInvitations = 1) TestUser user, TestReporter reporter) {
-      String invitee = user.outcomeInvitations().getFirst().username();
-      reporter.publishEntry(Map.of(
-          "invitee", invitee,
-          "friendships", String.join(",", API_USER_DB_CLIENT.friendshipIds(user.username(), invitee, "PENDING"))
-      ));
-    }
-  }
-
-  @ProbeTarget
-  static class NegativeOutcomeInvitations {
-
-    @Test
-    void test(@User(outcomeInvitations = -1) TestUser user) {
-    }
-  }
-
-  @ProbeTarget
-  static class UserInBeforeEach {
-
-    @BeforeEach
-    void setUp(@User TestUser user) {
-    }
-
-    @Test
-    void test() {
-    }
-  }
-
-  @ProbeTarget
-  static class UserOnString {
-
-    @Test
-    void test(@User String user) {
-    }
-  }
-
   record Holder(TestUser user) {
   }
 
@@ -478,27 +366,139 @@ class UserExtensionTest {
       return new Holder(UserExtension.user(extensionContext, parameterContext.getIndex()));
     }
   }
+}
 
-  @ProbeTarget
-  @ExtendWith(HolderResolver.class)
-  static class UserOnOtherType {
+@ProbeTarget
+final class CreatedUser {
 
-    @Test
-    void test(@User Holder holder, TestReporter reporter) {
-      reporter.publishEntry(Map.of(
-          "username", holder.user().username(),
-          "auth", String.valueOf(AUTH_USER_DB_CLIENT.userExists(holder.user().username())),
-          "api", String.valueOf(API_USER_DB_CLIENT.userExists(holder.user().username()))
-      ));
-    }
+  @Test
+  void test(@User TestUser user, TestReporter reporter) {
+    reporter.publishEntry(Map.of(
+        "username", user.username(),
+        "auth", String.valueOf(UserExtensionTest.AUTH_USER_DB_CLIENT.userExists(user.username())),
+        "api", String.valueOf(UserExtensionTest.API_USER_DB_CLIENT.userExists(user.username()))
+    ));
+  }
+}
+
+@ProbeTarget
+final class FailedUser {
+
+  @Test
+  void test(@User TestUser user, TestReporter reporter) {
+    reporter.publishEntry("username", user.username());
+    fail("Образец падает намеренно");
+  }
+}
+
+@ProbeTarget
+final class TwoUsers {
+
+  @Test
+  void test(@User TestUser first, @User TestUser second, TestReporter reporter) {
+    reporter.publishEntry(Map.of("first", first.username(), "second", second.username()));
+  }
+}
+
+@ProbeTarget
+final class UserWithFriendsAndInvitations {
+
+  @Test
+  void test(@User(friends = 2, incomeInvitations = 1) TestUser user, TestReporter reporter) {
+    reporter.publishEntry(Map.of(
+        "username", user.username(),
+        "friends", UserExtensionTest.joined(user.friends()),
+        "incomeInvitations", UserExtensionTest.joined(user.incomeInvitations())
+    ));
+  }
+}
+
+@ProbeTarget
+final class UserWithOutcomeInvitations {
+
+  @Test
+  void test(@User(outcomeInvitations = 3) TestUser user, TestReporter reporter) {
+    reporter.publishEntry(Map.of(
+        "username", user.username(),
+        "outcomeInvitations", UserExtensionTest.joined(user.outcomeInvitations())
+    ));
+  }
+}
+
+@ProbeTarget
+final class UserWithAllRelations {
+
+  @Test
+  void test(@User(friends = 1, incomeInvitations = 1, outcomeInvitations = 1) TestUser user, TestReporter reporter) {
+    reporter.publishEntry(Map.of(
+        "username", user.username(),
+        "friends", UserExtensionTest.joined(user.friends()),
+        "incomeInvitations", UserExtensionTest.joined(user.incomeInvitations()),
+        "outcomeInvitations", UserExtensionTest.joined(user.outcomeInvitations())
+    ));
+  }
+}
+
+@ProbeTarget
+final class UserWithOneOutcomeInvitation {
+
+  @Test
+  void test(@User(outcomeInvitations = 1) TestUser user, TestReporter reporter) {
+    String invitee = user.outcomeInvitations().getFirst().username();
+    reporter.publishEntry(Map.of(
+        "invitee", invitee,
+        "friendships", String.join(",", UserExtensionTest.API_USER_DB_CLIENT.friendshipIds(user.username(), invitee, "PENDING"))
+    ));
+  }
+}
+
+@ProbeTarget
+final class NegativeOutcomeInvitations {
+
+  @Test
+  void test(@User(outcomeInvitations = -1) TestUser user) {
+  }
+}
+
+@ProbeTarget
+final class UserInBeforeEach {
+
+  @BeforeEach
+  void setUp(@User TestUser user) {
   }
 
-  @ProbeTarget
-  @ExtendWith(HolderResolver.class)
-  static class OtherTypeWithoutUser {
+  @Test
+  void test() {
+  }
+}
 
-    @Test
-    void test(Holder holder) {
-    }
+@ProbeTarget
+final class UserOnString {
+
+  @Test
+  void test(@User String user) {
+  }
+}
+
+@ProbeTarget
+@ExtendWith(UserExtensionTest.HolderResolver.class)
+final class UserOnOtherType {
+
+  @Test
+  void test(@User UserExtensionTest.Holder holder, TestReporter reporter) {
+    reporter.publishEntry(Map.of(
+        "username", holder.user().username(),
+        "auth", String.valueOf(UserExtensionTest.AUTH_USER_DB_CLIENT.userExists(holder.user().username())),
+        "api", String.valueOf(UserExtensionTest.API_USER_DB_CLIENT.userExists(holder.user().username()))
+    ));
+  }
+}
+
+@ProbeTarget
+@ExtendWith(UserExtensionTest.HolderResolver.class)
+final class OtherTypeWithoutUser {
+
+  @Test
+  void test(UserExtensionTest.Holder holder) {
   }
 }

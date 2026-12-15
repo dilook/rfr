@@ -416,33 +416,33 @@ class StandReadinessExtensionTest {
           .orElseThrow(() -> new IllegalStateException("Проба не передала образцу параметр " + key));
     }
   }
+}
 
-  @ProbeTarget
-  @Tag("probe-stand")
-  @ExtendWith(StubbedStand.class)
-  static class Second {
+@ProbeTarget
+@Tag("probe-stand")
+@ExtendWith(StandReadinessExtensionTest.StubbedStand.class)
+final class Second {
 
-    @Test
-    void test() {
-    }
+  @Test
+  void test() {
   }
+}
 
-  @ProbeTarget
-  @Tag("probe-stand")
-  @ExtendWith(StubbedStand.class)
-  static class Guarded {
+@ProbeTarget
+@Tag("probe-stand")
+@ExtendWith(StandReadinessExtensionTest.StubbedStand.class)
+final class Guarded {
 
-    @Test
-    void test() {
-    }
+  @Test
+  void test() {
   }
+}
 
-  @ProbeTarget
-  @ExtendWith(StubbedStand.class)
-  static class Untagged {
+@ProbeTarget
+@ExtendWith(StandReadinessExtensionTest.StubbedStand.class)
+final class Untagged {
 
-    @Test
-    void test() {
-    }
+  @Test
+  void test() {
   }
 }
