@@ -27,6 +27,8 @@
 
 Для ревью тестовых данных, Page Objects, ARIA-снимков и скриншотных тестов используйте навык [rfr-test-review](../.agents/skills/rfr-test-review/SKILL.md) или агента `test-reviewer`.
 
+Правила `rfr-test-review` не распространяются на пробы в `jupiter/probe`. При ревью расширений используйте пробы для подтверждения поведения.
+
 ## Архитектура проекта
 
 - Структура пакетов — `rfr-e2e/README.md`, раздел «Архитектура»: `config`, `jupiter`, `data`, `stand`, `session`, `domain`, `network`, `utils`, `ui`, `visual`, `test`. Новые классы кладутся в существующие пакеты.
