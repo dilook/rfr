@@ -99,29 +99,7 @@ public class GqlStubsExtensionTest {
         .orElseThrow(() -> new IllegalStateException("Образец " + sample.getSimpleName() + " не упал"));
   }
 
-  @ProbeTarget
-  @UiTest
-  @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-  static class PassedStub {
-
-    private List<StubbedContext> contexts = List.of();
-
-    @Test
-    void test(Page page, GqlStubs stubs, @Session(useStubs = true) GuestSession session, TestReporter reporter) {
-      contexts = List.of(
-          new StubbedContext(page, stubs, "main"),
-          new StubbedContext(session.page(), session.stubs().orElseThrow(), "session")
-      );
-      contexts.forEach(context -> context.register(reporter));
-    }
-
-    @AfterAll
-    void verifyCleanup(TestReporter reporter) {
-      contexts.forEach(context -> context.verifyClosed(reporter));
-    }
-  }
-
-  private record StubbedContext(Page page, GqlStubs stubs, String label) {
+  record StubbedContext(Page page, GqlStubs stubs, String label) {
 
     private static final String URL = TestConfig.apiUrl() + "/graphql";
 
@@ -145,7 +123,7 @@ public class GqlStubsExtensionTest {
     }
   }
 
-  private record ProbeRoute(String body) implements GqlOperation {
+  record ProbeRoute(String body) implements GqlOperation {
 
     @Override
     public void accept(Route route) {
@@ -158,35 +136,58 @@ public class GqlStubsExtensionTest {
     }
   }
 
-  @ProbeTarget
-  @UiTest
-  static class SingleStub {
+}
 
-    @Test
-    void test(GqlStubs stubs) {
-      assertNotNull(stubs, "В параметр GqlStubs не передан стаб");
-    }
+@ProbeTarget
+@UiTest
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+final class PassedStub {
+
+  private List<GqlStubsExtensionTest.StubbedContext> contexts = List.of();
+
+  @Test
+  void test(Page page, GqlStubs stubs, @Session(useStubs = true) GuestSession session, TestReporter reporter) {
+    contexts = List.of(
+        new GqlStubsExtensionTest.StubbedContext(page, stubs, "main"),
+        new GqlStubsExtensionTest.StubbedContext(session.page(), session.stubs().orElseThrow(), "session")
+    );
+    contexts.forEach(context -> context.register(reporter));
   }
 
-  @ProbeTarget
-  @UiTest
-  static class GuestStubs {
-
-    @Test
-    void test(GqlStubs main, @Session GuestSession guest, @Session(useStubs = true) GuestSession stubbed, TestReporter reporter) {
-      reporter.publishEntry(Map.of(
-          "default", String.valueOf(guest.stubs().isPresent()),
-          "distinct", String.valueOf(stubbed.stubs().orElseThrow() != main)
-      ));
-    }
+  @AfterAll
+  void verifyCleanup(TestReporter reporter) {
+    contexts.forEach(context -> context.verifyClosed(reporter));
   }
+}
 
-  @ProbeTarget
-  @UiTest
-  static class DuplicateStubs {
+@ProbeTarget
+@UiTest
+final class SingleStub {
 
-    @Test
-    void test(GqlStubs first, GqlStubs second) {
-    }
+  @Test
+  void test(GqlStubs stubs) {
+    assertNotNull(stubs, "В параметр GqlStubs не передан стаб");
+  }
+}
+
+@ProbeTarget
+@UiTest
+final class GuestStubs {
+
+  @Test
+  void test(GqlStubs main, @Session GuestSession guest, @Session(useStubs = true) GuestSession stubbed, TestReporter reporter) {
+    reporter.publishEntry(Map.of(
+        "default", String.valueOf(guest.stubs().isPresent()),
+        "distinct", String.valueOf(stubbed.stubs().orElseThrow() != main)
+    ));
+  }
+}
+
+@ProbeTarget
+@UiTest
+final class DuplicateStubs {
+
+  @Test
+  void test(GqlStubs first, GqlStubs second) {
   }
 }
