@@ -72,8 +72,8 @@ extension'ов, стоящих после упавшего, поэтому `Allu
 | `rfr.trace.dir` | `build/traces` — каталог трасс упавших UI-тестов, относительно `rfr-e2e`; старые трассы не удаляются |
 
 Задача `:rfr-e2e:installPlaywright` по умолчанию устанавливает Chromium. Браузер для запуска выбирает `TestConfig.browser()`.
-Для воспроизводимости снимков `PlaywrightOptions` задаёт масштаб устройства 1, светлую тему, предпочтение сокращённой
-анимации, локаль `en-US` и часовой пояс `UTC`. Атрибут для `getByTestId` — `data-test-id`.
+Для воспроизводимости снимков `PlaywrightOptions` задаёт масштаб устройства 1, светлую цветовую схему браузера
+по умолчанию, предпочтение сокращённой анимации, локаль `en-US` и часовой пояс `UTC`. Атрибут для `getByTestId` — `data-test-id`.
 
 ## Архитектура
 
@@ -82,7 +82,7 @@ extension'ов, стоящих после упавшего, поэтому `Allu
 | Пакет | Что лежит |
 |---|---|
 | `config` | `TestConfig` — единственная точка чтения настроек |
-| `jupiter` | всё про JUnit: `annotation` (`@UiTest` — UI-тест: тег `ui`, `@UsePlaywright` с `PlaywrightOptions`, `BrowserTimeoutExtension`, `TraceExtension`, `GqlStubsExtension` и `ScreenshotDiffExtension`; `@User` с `friends`, `incomeInvitations` и `outcomeInvitations`, `@StaticUser`, `@Session` — дополнительная сессия браузера на параметре `UserSession` с `@User` или `GuestSession`, `@ProbeTarget`), `extension` (`PlaywrightOptions` — опции браузера для `@UsePlaywright`; `BrowserTimeoutExtension` — тайм-ауты действий и переходов Playwright на контексте браузера теста, их же `configure()` задаёт контекстам сессий; `TraceExtension` — трасса каждого контекста браузера теста, сохраняется в `rfr.trace.dir` и прикладывается к Allure только у упавших тестов, трассы сессий запускает и останавливает `SessionExtension` через `TraceExtension.startTraceAndSaveToStore()` и `TraceExtension.stopTraceAndAttachToReport()`, и только у теста с подключённым `TraceExtension`; `ScreenshotDiffExtension` — прикладывает ImageDiff к отчёту Allure при несовпадении скриншотов; `UserExtension` — создаёт пользователя для каждого параметра с `@User` и отдаёт его по индексу параметра через `user()`, `UsersQueueExtension`; `SessionExtension` — создаёт сессии `@Session` в `beforeTestExecution` из браузера `@UsePlaywright`, с трассой каждого контекста при подключённом `TraceExtension`; `SuiteExtension` — extension уровня всего прогона, его исполняет `SuiteRun` из корневого Store; `AllureEnvironmentExtension` — окружение прогона в отчёте Allure, `StandReadinessExtension` — ожидание стенда и `StandSchemaExtension` — сверка схем БД с миграциями бэкендов, все подключены через ServiceLoader именно в этом порядке), `condition` (`ProbeTargetCondition` — класс-образец выполняется только из EngineTestKit), `probe` (`UserExtensionTest`, `UsersQueueExtensionTest`, `SuiteExtensionTest`, `StandReadinessExtensionTest`, `AllureEnvironmentExtensionTest`, `TraceExtensionTest`, `SessionExtensionTest`, `GqlStubsExtensionTest`, `ScreenshotDiffExtensionTest` — тесты расширений через EngineTestKit; `ScreenshotAssertionsTest` — проверка сравнения и записи эталонов; `MigrationDbClientTest` — сверка схемы на временной схеме MySQL) |
+| `jupiter` | всё про JUnit: `annotation` (`@UiTest` — UI-тест: тег `ui`, `@UsePlaywright` с `PlaywrightOptions`, `BrowserTimeoutExtension`, `TraceExtension`, `GqlStubsExtension`, `ScreenshotDiffExtension` и `ThemeExtension`; `@Theme` — тема страницы и цветовая схема браузера; `@User` с `friends`, `incomeInvitations` и `outcomeInvitations`, `@StaticUser`, `@Session` — дополнительная сессия браузера на параметре `UserSession` с `@User` или `GuestSession`, `@ProbeTarget`), `extension` (`PlaywrightOptions` — опции браузера для `@UsePlaywright`; `BrowserTimeoutExtension` — тайм-ауты действий и переходов Playwright на контексте браузера теста, их же `configure()` задаёт контекстам сессий; `TraceExtension` — трасса каждого контекста браузера теста, сохраняется в `rfr.trace.dir` и прикладывается к Allure только у упавших тестов, трассы сессий запускает и останавливает `SessionExtension` через `TraceExtension.startTraceAndSaveToStore()` и `TraceExtension.stopTraceAndAttachToReport()`, и только у теста с подключённым `TraceExtension`; `ScreenshotDiffExtension` — прикладывает ImageDiff к отчёту Allure при несовпадении скриншотов; `UserExtension` — создаёт пользователя для каждого параметра с `@User` и отдаёт его по индексу параметра через `user()`, `UsersQueueExtension`; `SessionExtension` — создаёт сессии `@Session` в `beforeTestExecution` из браузера `@UsePlaywright`, с трассой каждого контекста при подключённом `TraceExtension`; `SuiteExtension` — extension уровня всего прогона, его исполняет `SuiteRun` из корневого Store; `AllureEnvironmentExtension` — окружение прогона в отчёте Allure, `StandReadinessExtension` — ожидание стенда и `StandSchemaExtension` — сверка схем БД с миграциями бэкендов, все подключены через ServiceLoader именно в этом порядке), `condition` (`ProbeTargetCondition` — класс-образец выполняется только из EngineTestKit), `probe` (`UserExtensionTest`, `UsersQueueExtensionTest`, `SuiteExtensionTest`, `StandReadinessExtensionTest`, `AllureEnvironmentExtensionTest`, `TraceExtensionTest`, `SessionExtensionTest`, `ThemeExtensionTest`, `GqlStubsExtensionTest`, `ScreenshotDiffExtensionTest` — тесты расширений через EngineTestKit; `ScreenshotAssertionsTest` — проверка сравнения и записи эталонов; `MigrationDbClientTest` — сверка схемы на временной схеме MySQL) |
 | `visual` | `BaselineStore` читает и записывает PNG для текущей ОС и браузера. `ScreenshotAssertions` сравнивает снимки через `image-comparison`. При несовпадении `ScreenshotMismatchError` передаёт расширению `ScreenshotDiff` с изображениями для Allure. |
 | `data` | тестовые данные и их владельцы: `TestUser`, `UserRequest` — описание пользователя из `@User`, собирает цепочку `UserFixture`, `MockPhoto` — фото mock-ленты rfr-api с описанием, страной и признаком своего фото, которые тесты ленты передают в Page Objects вместо литералов; `fixture` — `UserFixture` и её реализации: `SingleUserFixture` и декораторы `UserWithFriendsFixture`, `UserWithIncomeInvitationsFixture`, `UserWithOutcomeInvitationsFixture`, `StaticUserFixture` — пользователь из общего пула, берётся из очереди и возвращается в неё; `clients` — `AuthUserDbClient`, `ApiUserDbClient`, `MigrationDbClient` — Flyway validate одной схемы и команда исправления расхождения, `TemporarySchemaDbClient` — временная схема с каталогом миграций для проб |
 | `stand` | стенд под тестами: `Stand` ждёт готовности всех сервисов стенда до общего срока, `StandService` — готовность одного сервиса: `JdbcStandService` (JDBC-подключение выполняет `SELECT 1`), `HttpStandService` (подходящий HTTP-статус) |
@@ -106,6 +106,22 @@ SQL для подготовки и очистки тестовых данных 
 Фикстура попадает в Store по индексу параметра до вызова `create()`. Параметр `@User TestUser` получает самого пользователя.
 Для `@Session @User UserSession` расширение `SessionExtension` в `beforeTestExecution` берёт пользователя по тому же индексу,
 а фикстура сессии выполняет вход через UI в отдельном контексте. За удаление пользователя отвечает фикстура из Store `UserExtension`.
+
+### Тема страницы
+
+Без `@Theme` приложение открывается в светлой теме. Чтобы включить тёмную тему для всех тестов класса,
+добавьте `@Theme(Theme.Mode.DARK)` рядом с `@UiTest`. Для отдельного теста можно переопределить тему
+аннотацией `@Theme(Theme.Mode.LIGHT)` на методе. Тесты в `@Nested` наследуют тему внешнего класса,
+если у них нет собственной аннотации.
+
+Выбранная тема действует на основную страницу, новые вкладки того же контекста и дополнительные
+сессии `@Session` (`GuestSession` и `UserSession`). Если тест запрашивает только `@Session`, расширение
+не открывает лишнюю страницу в основном контексте.
+
+`ThemeExtension` в `beforeEach` настраивает основной контекст, а `SessionExtension` применяет ту же тему
+при создании каждой сессии. Оба расширения задают цветовую схему браузера для `prefers-color-scheme`
+и устанавливают `mui-mode` в `localStorage` до запуска скриптов страницы. Приложение учитывает схему
+браузера только при `mui-mode=system`, поэтому одной эмуляции для включения тёмной темы недостаточно.
 
 ### ARIA-снимки
 
@@ -203,6 +219,15 @@ new AwaitedGqlOperation(page, "GetFeed", travels::reload).await();
 
 Правила написания UI-сценариев выше относятся к пакету `test`. Пробы в `jupiter/probe` проверяют саму инфраструктуру.
 Например, `SessionExtensionTest` намеренно закрывает контекст, чтобы воспроизвести ошибку очистки.
+
+`ThemeExtensionTest` проверяет выбор темы на классе, методе и в `@Nested`, а также работу с новыми
+вкладками и гостевой сессией. Пробы оформления проверяют класс элемента `html` и цвет фона `body`
+на стартовой странице приложения. Отдельные пробы проверяют эмуляцию через `matchMedia` без загрузки
+приложения. Для запуска всего класса нужны установленный браузер и запущенный фронтенд.
+
+```bash
+./gradlew :rfr-e2e:test --tests '*ThemeExtensionTest'
+```
 
 `ScreenshotAssertionsTest` проверяет создание, обновление и сохранение эталонов во временном каталоге.
 `ScreenshotDiffExtensionTest` проверяет вложения ImageDiff для прямой ошибки, вложенных `assertAll`, причин
