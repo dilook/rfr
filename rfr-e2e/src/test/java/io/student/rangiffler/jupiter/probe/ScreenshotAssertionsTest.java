@@ -98,7 +98,7 @@ class ScreenshotAssertionsTest {
     value.ifPresentOrElse(property -> System.setProperty(name, property), () -> System.clearProperty(name));
   }
 
-  private static byte[] profile() throws IOException {
+  static byte[] profile() throws IOException {
     return png(23, 19, 0x345678);
   }
 
@@ -114,14 +114,13 @@ class ScreenshotAssertionsTest {
 
   private record Result(TestExecutionResult.Status status, String message, byte[] baseline) {
   }
+}
 
-  @ProbeTarget
-  static class ScreenshotSample {
+@ProbeTarget
+final class ScreenshotSample {
 
-    @Test
-    void test() throws IOException {
-      new ScreenshotAssertions(BaselineStore.current(), 0.03).assertMatchesBaseline("profile", profile());
-    }
+  @Test
+  void test() throws IOException {
+    new ScreenshotAssertions(BaselineStore.current(), 0.03).assertMatchesBaseline("profile", ScreenshotAssertionsTest.profile());
   }
-
 }

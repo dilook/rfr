@@ -170,7 +170,7 @@ class ScreenshotDiffExtensionTest {
     return png(new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB));
   }
 
-  private static byte[] patch(Color border) throws IOException {
+  static byte[] patch(Color border) throws IOException {
     BufferedImage image = new BufferedImage(17, 13, BufferedImage.TYPE_INT_ARGB);
     for (int y = 3; y <= 9; y++) {
       for (int x = 4; x <= 12; x++) {
@@ -188,84 +188,85 @@ class ScreenshotDiffExtensionTest {
     return output.toByteArray();
   }
 
-  private static void compare(String name, int width) throws IOException {
+  static void compare(String name, int width) throws IOException {
     new ScreenshotAssertions(BaselineStore.current(), 0.03, false).assertMatchesBaseline(name, png(width, 19));
   }
 
-  private static ScreenshotMismatchError mismatch() {
+  static ScreenshotMismatchError mismatch() {
     return assertThrows(ScreenshotMismatchError.class, () -> compare("header", 23));
   }
 
   private record DiffAttachment(String name, String type, JsonNode content) {
   }
+}
 
-  @ProbeTarget
-  @ExtendWith(ScreenshotDiffExtension.class)
-  static class DirectMismatchSample {
+@ProbeTarget
+@ExtendWith(ScreenshotDiffExtension.class)
+final class DirectMismatchSample {
 
-    @Test
-    void test() throws IOException {
-      compare("header", 23);
-    }
+  @Test
+  void test() throws IOException {
+    ScreenshotDiffExtensionTest.compare("header", 23);
   }
+}
 
-  @ProbeTarget
-  @ExtendWith(ScreenshotDiffExtension.class)
-  static class PixelMismatchSample {
+@ProbeTarget
+@ExtendWith(ScreenshotDiffExtension.class)
+final class PixelMismatchSample {
 
-    @Test
-    void test() throws IOException {
-      new ScreenshotAssertions(BaselineStore.current(), 0.03, false).assertMatchesBaseline("header", patch(Color.WHITE));
-    }
+  @Test
+  void test() throws IOException {
+    new ScreenshotAssertions(BaselineStore.current(), 0.03, false)
+        .assertMatchesBaseline("header", ScreenshotDiffExtensionTest.patch(Color.WHITE));
   }
+}
 
-  @ProbeTarget
-  @ExtendWith(ScreenshotDiffExtension.class)
-  static class NestedAssertAllSample {
+@ProbeTarget
+@ExtendWith(ScreenshotDiffExtension.class)
+final class NestedAssertAllSample {
 
-    @Test
-    void test() {
-      assertAll(
-          () -> compare("header", 23),
-          () -> assertAll(
-              () -> fail("The sample deliberately includes a non-screenshot assertion failure"),
-              () -> compare("dialog", 29)
-          )
-      );
-    }
+  @Test
+  void test() {
+    assertAll(
+        () -> ScreenshotDiffExtensionTest.compare("header", 23),
+        () -> assertAll(
+            () -> fail("The sample deliberately includes a non-screenshot assertion failure"),
+            () -> ScreenshotDiffExtensionTest.compare("dialog", 29)
+        )
+    );
   }
+}
 
-  @ProbeTarget
-  @ExtendWith(ScreenshotDiffExtension.class)
-  static class MismatchAsCauseSample {
+@ProbeTarget
+@ExtendWith(ScreenshotDiffExtension.class)
+final class MismatchAsCauseSample {
 
-    @Test
-    void test() {
-      throw new IllegalStateException("The sample wraps a screenshot mismatch", mismatch());
-    }
+  @Test
+  void test() {
+    throw new IllegalStateException("The sample wraps a screenshot mismatch", ScreenshotDiffExtensionTest.mismatch());
   }
+}
 
-  @ProbeTarget
-  @ExtendWith(ScreenshotDiffExtension.class)
-  static class RepeatedSuppressedMismatchSample {
+@ProbeTarget
+@ExtendWith(ScreenshotDiffExtension.class)
+final class RepeatedSuppressedMismatchSample {
 
-    @Test
-    void test() {
-      IllegalStateException failure = new IllegalStateException("The sample suppresses a screenshot mismatch");
-      ScreenshotMismatchError mismatch = mismatch();
-      failure.addSuppressed(mismatch);
-      failure.addSuppressed(mismatch);
-      throw failure;
-    }
+  @Test
+  void test() {
+    IllegalStateException failure = new IllegalStateException("The sample suppresses a screenshot mismatch");
+    ScreenshotMismatchError mismatch = ScreenshotDiffExtensionTest.mismatch();
+    failure.addSuppressed(mismatch);
+    failure.addSuppressed(mismatch);
+    throw failure;
   }
+}
 
-  @ProbeTarget
-  @ExtendWith(ScreenshotDiffExtension.class)
-  static class PlainFailureSample {
+@ProbeTarget
+@ExtendWith(ScreenshotDiffExtension.class)
+final class PlainFailureSample {
 
-    @Test
-    void test() {
-      fail("The sample fails without a screenshot mismatch");
-    }
+  @Test
+  void test() {
+    fail("The sample fails without a screenshot mismatch");
   }
 }
