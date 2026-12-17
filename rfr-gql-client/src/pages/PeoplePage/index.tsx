@@ -55,10 +55,14 @@ export const PeoplePage = () => {
                     variant="scrollable"
                     allowScrollButtonsMobile
                 >
-                    <Tab label="Friends" value="friends"/>
-                    <Tab label="All People" value="all"/>
-                    <Tab label="Outcome invitations" value="outcome"/>
-                    <Tab label="Income invitations" value="income"/>
+                    <Tab label="Friends" value="friends" id="simple-tab-friends"
+                         aria-controls={tabValue === "friends" ? "simple-tabpanel-friends" : undefined}/>
+                    <Tab label="All People" value="all" id="simple-tab-all"
+                         aria-controls={tabValue === "all" ? "simple-tabpanel-all" : undefined}/>
+                    <Tab label="Outcome invitations" value="outcome" id="simple-tab-outcome"
+                         aria-controls={tabValue === "outcome" ? "simple-tabpanel-outcome" : undefined}/>
+                    <Tab label="Income invitations" value="income" id="simple-tab-income"
+                         aria-controls={tabValue === "income" ? "simple-tabpanel-income" : undefined}/>
                 </Tabs>
             </Box>
             {

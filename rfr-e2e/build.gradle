@@ -16,6 +16,7 @@ def mysqlDriverVersion = '9.7.0'
 def flywayVersion = '12.4.0'
 def jacksonVersion = '3.1.1'
 def jsonPathVersion = '3.0.0'
+def imageComparisonVersion = '4.4.0'
 
 configurations {
     agent {
@@ -38,6 +39,7 @@ dependencies {
     testImplementation "org.flywaydb:flyway-core:$flywayVersion"
     testImplementation "tools.jackson.core:jackson-databind:$jacksonVersion"
     testImplementation "com.jayway.jsonpath:json-path:$jsonPathVersion"
+    testImplementation "com.github.romankh3:image-comparison:$imageComparisonVersion"
     testRuntimeOnly "com.mysql:mysql-connector-j:$mysqlDriverVersion"
     testRuntimeOnly "org.flywaydb:flyway-mysql:$flywayVersion"
 

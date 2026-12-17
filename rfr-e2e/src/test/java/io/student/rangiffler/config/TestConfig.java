@@ -71,6 +71,10 @@ public final class TestConfig {
     return Boolean.parseBoolean(get("headless", "true"));
   }
 
+  public static String browser() {
+    return get("browser", "chromium");
+  }
+
   public static Duration actionTimeout() {
     return Duration.ofSeconds(Long.parseLong(get("action.timeout", "5")));
   }
@@ -93,6 +97,14 @@ public final class TestConfig {
 
   public static String traceDir() {
     return get("trace.dir", "build/traces");
+  }
+
+  public static String screenshotDir() {
+    return get("screenshot.dir", "src/test/resources/screenshots");
+  }
+
+  public static boolean updateScreenshots() {
+    return Boolean.parseBoolean(get("updateScreenshots", "false"));
   }
 
   private static String get(String key, String defaultValue) {
