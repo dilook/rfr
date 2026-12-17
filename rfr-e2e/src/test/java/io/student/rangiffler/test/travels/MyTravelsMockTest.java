@@ -87,7 +87,8 @@ public class MyTravelsMockTest {
   @Test
   @DisplayName("Подмена числа лайков в GetFeed отражается только на выбранной карточке")
   void patchedFeedShouldChangeOnlySelectedPhotoLikes(@User TestUser user, Page page, GqlStubs stubs) {
-    int likes = ThreadLocalRandom.current().nextInt(10, 100);
+    ThreadLocalRandom random = ThreadLocalRandom.current();
+    int likes = random.nextInt(1, 10) * 10 + random.nextInt(1, 10);
     stubs.shouldPatchBody(
         "GetFeed",
         "$.data.feed.photos.edges[?(@.node.description == '%s')].node.likes.total".formatted(MockPhoto.AMSTERDAM.description()),
