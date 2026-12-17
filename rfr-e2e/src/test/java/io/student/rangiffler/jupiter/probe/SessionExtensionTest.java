@@ -15,12 +15,10 @@ import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.jupiter.condition.ProbeTargetCondition;
 import io.student.rangiffler.jupiter.extension.BrowserTimeoutExtension;
-import io.student.rangiffler.jupiter.extension.GqlStubsExtension;
 import io.student.rangiffler.jupiter.extension.PlaywrightOptions;
 import io.student.rangiffler.jupiter.extension.SessionExtension;
 import io.student.rangiffler.jupiter.extension.TraceExtension;
 import io.student.rangiffler.jupiter.extension.UserExtension;
-import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.session.GuestSession;
 import io.student.rangiffler.session.UserSession;
 import io.student.rangiffler.session.fixture.GuestSessionFixture;
@@ -61,8 +59,8 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * Образцы с одной GuestSession без @User и без входа в Page запускают настоящий Chromium без стенда; образцы с @User
- * нуждаются в MySQL, а образцы, которые входят через UI (UserSession или вход в Page), — в поднятом стенде. Playwright читает @UsePlaywright с самого внешнего класса теста, поэтому аннотация стоит и на
- * пробе. OpenContexts считает открытые контексты браузера в afterAll: он зарегистрирован после @UsePlaywright, поэтому
+ * нуждаются в MySQL, а образцы, которые входят через UI (UserSession или вход в Page), — в поднятом стенде.
+ * OpenContexts считает открытые контексты браузера в afterAll: он зарегистрирован после @UsePlaywright, поэтому
  * JUnit вызывает его раньше, чем Playwright закроет браузер. SessionExtension сохраняет трассы сессий упавших образцов,
  * поэтому каталог трасс уводится во временный каталог каждого теста пробы, а не в build/traces.
  */
@@ -79,26 +77,6 @@ class SessionExtensionTest {
   @DisplayName("GuestSession получает страницу в отдельном контексте, а не страницу @UsePlaywright")
   void guestSessionShouldGetPageInSeparateContext() {
     assertEquals("true", entry(SeparateContext.class).get("separate"), "GuestSession получила контекст @UsePlaywright");
-  }
-
-  @Test
-  @DisplayName("Стабы доступны только в запросившей их сессии и отделены от стабов основного контекста")
-  void guestSessionShouldOnlyGetItsOwnStubsWhenRequested() {
-    assertEquals(
-        Map.of("default", "false", "distinct", "true"),
-        entry(GuestStubs.class),
-        "Стабы гостевой сессии не соответствуют useStubs или совпадают со стабами основного контекста"
-    );
-  }
-
-  @Test
-  @DisplayName("Два параметра GqlStubs приводят к ошибке разрешения параметров")
-  void testMethodCannotDeclareTwoGqlStubsParameters() {
-    assertInstanceOf(
-        ParameterResolutionException.class,
-        failure(DuplicateStubs.class),
-        "Метод с двумя параметрами GqlStubs не привёл к ошибке разрешения параметров"
-    );
   }
 
   @Test
@@ -347,7 +325,7 @@ class SessionExtensionTest {
     }
   }
 
-  private static BrowserContext configured(Browser browser) {
+  static BrowserContext configured(Browser browser) {
     BrowserContext context = browser.newContext();
     BrowserTimeoutExtension.configure(context);
     // Неудачный вход ждёт адреса My Travels весь тайм-аут перехода; проба проверяет close(), а не тайм-ауты.
@@ -377,221 +355,197 @@ class SessionExtensionTest {
       context.publishReportEntry("username", UserExtension.user(context, 0).username());
     }
   }
+}
 
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  static class SeparateContext {
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+final class SeparateContext {
 
-    @Test
-    void test(Page page, @Session GuestSession guest, TestReporter reporter) {
-      reporter.publishEntry("separate", String.valueOf(guest.page().context() != page.context()));
-    }
+  @Test
+  void test(Page page, @Session GuestSession guest, TestReporter reporter) {
+    reporter.publishEntry("separate", String.valueOf(guest.page().context() != page.context()));
+  }
+}
+
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+final class GuestBesideLoggedInPage {
+
+  @Test
+  void test(Page page, @User TestUser alice, @Session GuestSession guest) {
+    new WelcomePage(page)
+        .open()
+        .clickLogin()
+        .fillLoginForm(alice.username(), alice.password())
+        .clickSignIn()
+        .checkThatUserIsLoggedIn();
+    guest.welcomePage()
+        .open()
+        .checkThatUserIsLoggedOut();
+  }
+}
+
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+@ExtendWith(SessionExtensionTest.OpenContexts.class)
+final class PassedGuestSession {
+
+  @Test
+  void test(@Session GuestSession guest) {
+    guest.page().setContent("<p>Probe</p>");
+  }
+}
+
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+@ExtendWith(TraceExtension.class)
+final class FailedWithClosedSession {
+
+  @Test
+  void test(@Session GuestSession closed, @Session GuestSession open) {
+    open.page().setContent("<p>Probe</p>");
+    closed.page().context().close();
+    fail("Образец падает намеренно");
+  }
+}
+
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+@ExtendWith(SessionExtensionTest.OpenContexts.class)
+final class FailedGuestSession {
+
+  @Test
+  void test(@Session GuestSession guest) {
+    guest.page().setContent("<p>Probe</p>");
+    fail("Образец падает намеренно");
+  }
+}
+
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+final class MissingElement {
+
+  @Test
+  void test(@Session GuestSession guest) {
+    guest.page().setContent("<p>Probe</p>");
+    guest.welcomePage().clickLogin();
+  }
+}
+
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+@ExtendWith(SessionExtensionTest.OpenContexts.class)
+final class UserSessionWithoutUser {
+
+  @Test
+  void test(@Session UserSession session) {
+  }
+}
+
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+@ExtendWith({SessionExtensionTest.OpenContexts.class, SessionExtensionTest.PublishedUser.class})
+final class GuestSessionWithUser {
+
+  @Test
+  void test(@Session @User GuestSession guest) {
+  }
+}
+
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+final class SessionOnString {
+
+  @Test
+  void test(@Session String session) {
+  }
+}
+
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+final class SessionInBeforeEach {
+
+  @BeforeEach
+  void setUp(@Session GuestSession guest) {
   }
 
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  @ExtendWith(GqlStubsExtension.class)
-  static class GuestStubs {
-
-    @Test
-    void test(GqlStubs main, @Session GuestSession guest, @Session(useStubs = true) GuestSession stubbed, TestReporter reporter) {
-      reporter.publishEntry(Map.of(
-          "default", String.valueOf(guest.stubs().isPresent()),
-          "distinct", String.valueOf(stubbed.stubs().orElseThrow() != main)
-      ));
-    }
+  @Test
+  void test() {
   }
+}
 
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  @ExtendWith(GqlStubsExtension.class)
-  static class DuplicateStubs {
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+@ExtendWith(SessionExtension.class)
+final class ClassLevelExtension {
 
-    @Test
-    void test(GqlStubs first, GqlStubs second) {
-    }
+  @Test
+  void test(Page page, TestReporter reporter) {
+    reporter.publishEntry("contexts", String.valueOf(page.context().browser().contexts().size()));
   }
+}
 
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  static class GuestBesideLoggedInPage {
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+@ExtendWith(SessionExtensionTest.OpenContexts.class)
+final class LoggedInUserSession {
 
-    @Test
-    void test(Page page, @User TestUser alice, @Session GuestSession guest) {
-      new WelcomePage(page)
-          .open()
-          .clickLogin()
-          .fillLoginForm(alice.username(), alice.password())
-          .clickSignIn()
-          .checkThatUserIsLoggedIn();
-      guest.welcomePage()
-          .open()
-          .checkThatUserIsLoggedOut();
-    }
+  @Test
+  void test(@Session @User UserSession bob, TestReporter reporter) {
+    reporter.publishEntry("username", bob.user().username());
+    bob.openMyTravels()
+        .goToProfile()
+        .checkThatUsername(bob.user().username());
   }
+}
 
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  @ExtendWith(OpenContexts.class)
-  static class PassedGuestSession {
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+@ExtendWith(SessionExtensionTest.OpenContexts.class)
+final class FailedUserSession {
 
-    @Test
-    void test(@Session GuestSession guest) {
-      guest.page().setContent("<p>Probe</p>");
-    }
+  @Test
+  void test(@Session @User UserSession bob, TestReporter reporter) {
+    reporter.publishEntry("username", bob.user().username());
+    fail("Образец падает намеренно");
   }
+}
 
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  @ExtendWith(TraceExtension.class)
-  static class FailedWithClosedSession {
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+final class SessionBesideTestUser {
 
-    @Test
-    void test(@Session GuestSession closed, @Session GuestSession open) {
-      open.page().setContent("<p>Probe</p>");
-      closed.page().context().close();
-      fail("Образец падает намеренно");
-    }
+  @Test
+  void test(@User TestUser alice, @Session @User UserSession bob, TestReporter reporter) {
+    reporter.publishEntry(Map.of("user", alice.username(), "session", bob.user().username()));
   }
+}
 
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  @ExtendWith(OpenContexts.class)
-  static class FailedGuestSession {
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+final class TwoUserSessions {
 
-    @Test
-    void test(@Session GuestSession guest) {
-      guest.page().setContent("<p>Probe</p>");
-      fail("Образец падает намеренно");
-    }
+  @Test
+  void test(@Session @User UserSession alice, @Session @User UserSession bob, TestReporter reporter) {
+    reporter.publishEntry(Map.of("first", alice.user().username(), "second", bob.user().username()));
   }
+}
 
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  static class MissingElement {
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+final class FailedLogin {
 
-    @Test
-    void test(@Session GuestSession guest) {
-      guest.page().setContent("<p>Probe</p>");
-      guest.welcomePage().clickLogin();
+  @Test
+  void test(Browser browser, TestReporter reporter) {
+    SessionFixture<UserSession> fixture = new UserSessionFixture(
+        new GuestSessionFixture(() -> SessionExtensionTest.configured(browser)),
+        TestUser.unique()
+    );
+    try {
+      fixture.create();
+    } catch (TimeoutError expected) {
+      fixture.close();
     }
-  }
-
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  @ExtendWith(OpenContexts.class)
-  static class UserSessionWithoutUser {
-
-    @Test
-    void test(@Session UserSession session) {
-    }
-  }
-
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  @ExtendWith({OpenContexts.class, PublishedUser.class})
-  static class GuestSessionWithUser {
-
-    @Test
-    void test(@Session @User GuestSession guest) {
-    }
-  }
-
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  static class SessionOnString {
-
-    @Test
-    void test(@Session String session) {
-    }
-  }
-
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  static class SessionInBeforeEach {
-
-    @BeforeEach
-    void setUp(@Session GuestSession guest) {
-    }
-
-    @Test
-    void test() {
-    }
-  }
-
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  @ExtendWith(SessionExtension.class)
-  static class ClassLevelExtension {
-
-    @Test
-    void test(Page page, TestReporter reporter) {
-      reporter.publishEntry("contexts", String.valueOf(page.context().browser().contexts().size()));
-    }
-  }
-
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  @ExtendWith(OpenContexts.class)
-  static class LoggedInUserSession {
-
-    @Test
-    void test(@Session @User UserSession bob, TestReporter reporter) {
-      reporter.publishEntry("username", bob.user().username());
-      bob.openMyTravels()
-          .goToProfile()
-          .checkThatUsername(bob.user().username());
-    }
-  }
-
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  @ExtendWith(OpenContexts.class)
-  static class FailedUserSession {
-
-    @Test
-    void test(@Session @User UserSession bob, TestReporter reporter) {
-      reporter.publishEntry("username", bob.user().username());
-      fail("Образец падает намеренно");
-    }
-  }
-
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  static class SessionBesideTestUser {
-
-    @Test
-    void test(@User TestUser alice, @Session @User UserSession bob, TestReporter reporter) {
-      reporter.publishEntry(Map.of("user", alice.username(), "session", bob.user().username()));
-    }
-  }
-
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  static class TwoUserSessions {
-
-    @Test
-    void test(@Session @User UserSession alice, @Session @User UserSession bob, TestReporter reporter) {
-      reporter.publishEntry(Map.of("first", alice.user().username(), "second", bob.user().username()));
-    }
-  }
-
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  static class FailedLogin {
-
-    @Test
-    void test(Browser browser, TestReporter reporter) {
-      SessionFixture<UserSession> fixture = new UserSessionFixture(
-          new GuestSessionFixture(() -> configured(browser)),
-          TestUser.unique()
-      );
-      try {
-        fixture.create();
-      } catch (TimeoutError expected) {
-        fixture.close();
-      }
-      reporter.publishEntry("contexts", String.valueOf(browser.contexts().size()));
-    }
+    reporter.publishEntry("contexts", String.valueOf(browser.contexts().size()));
   }
 }

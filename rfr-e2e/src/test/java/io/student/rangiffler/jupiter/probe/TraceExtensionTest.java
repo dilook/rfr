@@ -31,17 +31,15 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * Образцы запускают настоящий Chromium без стенда: страница наполняется через setContent, а каталог трасс уводится во
- * временный через параметр конфигурации rfr.trace.dir. Playwright читает @UsePlaywright с самого внешнего класса теста,
- * поэтому аннотация стоит и на пробе, а не только на вложенных образцах.
+ * временный через параметр конфигурации rfr.trace.dir.
  */
-@UsePlaywright(PlaywrightOptions.class)
 class TraceExtensionTest {
 
   @Test
   @DisplayName("Для каждого контекста браузера упавшего теста сохраняется своя трасса, у сессии — с индексом параметра")
   void tracesShouldBeSavedForEachContextOfFailedTest(@TempDir Path traces) throws IOException {
     run(FailedWithSession.class, traces);
-    String prefix = FailedWithSession.class.getName().replace('$', '.') + ".test";
+    String prefix = FailedWithSession.class.getName() + ".test";
     try (Stream<Path> files = Files.list(traces)) {
       assertEquals(
           Stream.of(prefix + "-test.zip", prefix + "-session-0.zip").sorted().toList(),
@@ -58,7 +56,7 @@ class TraceExtensionTest {
     try (Stream<Path> files = Files.list(traces)) {
       assertTrue(
           files.map(file -> file.getFileName().toString()).anyMatch(
-              name -> name.matches("\\Q" + FailedSample.class.getName().replace('$', '.') + ".test-\\E[0-9a-f]{8}-test\\.zip")
+              name -> name.matches("\\Q" + FailedSample.class.getName() + ".test-\\E[0-9a-f]{8}-test\\.zip")
           ),
           "Трасса упавшего теста не сохранена под именем класса, метода и хеша вызова"
       );
@@ -137,40 +135,6 @@ class TraceExtensionTest {
     ).results();
   }
 
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  @ExtendWith(TraceExtension.class)
-  static class FailedSample {
-
-    @Test
-    void test(Page page) {
-      page.setContent("<button>Probe</button>");
-      fail("Образец падает намеренно");
-    }
-  }
-
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  @ExtendWith(TraceExtension.class)
-  static class AbortedSample {
-
-    @Test
-    void test(Page page) {
-      page.setContent("<button>Probe</button>");
-      Assumptions.abort("Образец прерван намеренно");
-    }
-  }
-
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  @ExtendWith({BrokenBeforeEach.class, TraceExtension.class})
-  static class BrokenBeforeEachSample {
-
-    @Test
-    void test(Page page) {
-    }
-  }
-
   static final class BrokenBeforeEach implements BeforeEachCallback {
 
     @Override
@@ -178,39 +142,73 @@ class TraceExtensionTest {
       throw new IllegalStateException("beforeEach образца падает намеренно");
     }
   }
+}
 
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  @ExtendWith(TraceExtension.class)
-  static class ClosedContextSample {
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+@ExtendWith(TraceExtension.class)
+final class FailedSample {
 
-    @Test
-    void test(Page page) {
-      page.setContent("<button>Probe</button>");
-      page.context().close();
-    }
+  @Test
+  void test(Page page) {
+    page.setContent("<button>Probe</button>");
+    fail("Образец падает намеренно");
   }
+}
 
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  @ExtendWith(TraceExtension.class)
-  static class PassedSample {
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+@ExtendWith(TraceExtension.class)
+final class AbortedSample {
 
-    @Test
-    void test(Page page) {
-      page.setContent("<button>Probe</button>");
-    }
+  @Test
+  void test(Page page) {
+    page.setContent("<button>Probe</button>");
+    Assumptions.abort("Образец прерван намеренно");
   }
+}
 
-  @ProbeTarget
-  @UsePlaywright(PlaywrightOptions.class)
-  @ExtendWith(TraceExtension.class)
-  static class FailedWithSession {
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+@ExtendWith({TraceExtensionTest.BrokenBeforeEach.class, TraceExtension.class})
+final class BrokenBeforeEachSample {
 
-    @Test
-    void test(@Session GuestSession guest, Page page) {
-      page.setContent("<button>Probe</button>");
-      fail("Образец падает намеренно");
-    }
+  @Test
+  void test(Page page) {
+  }
+}
+
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+@ExtendWith(TraceExtension.class)
+final class ClosedContextSample {
+
+  @Test
+  void test(Page page) {
+    page.setContent("<button>Probe</button>");
+    page.context().close();
+  }
+}
+
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+@ExtendWith(TraceExtension.class)
+final class PassedSample {
+
+  @Test
+  void test(Page page) {
+    page.setContent("<button>Probe</button>");
+  }
+}
+
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+@ExtendWith(TraceExtension.class)
+final class FailedWithSession {
+
+  @Test
+  void test(@Session GuestSession guest, Page page) {
+    page.setContent("<button>Probe</button>");
+    fail("Образец падает намеренно");
   }
 }

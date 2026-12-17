@@ -47,7 +47,7 @@ class AllureEnvironmentExtensionTest {
   @Test
   @DisplayName("environment.properties пишется, даже если beforeSuite следующей реализации упал")
   void environmentShouldBeWrittenAfterFailedBeforeSuite(@TempDir Path results) {
-    run(results, BrokenSuiteSample.class);
+    run(results, BrokenEnvironmentSuiteSample.class);
     assertTrue(
         Files.exists(results.resolve("environment.properties")),
         "environment.properties не записан после упавшего beforeSuite другой реализации"
@@ -116,34 +116,34 @@ class AllureEnvironmentExtensionTest {
       throw new IllegalStateException("beforeSuite образца FailingSuite падает намеренно");
     }
   }
+}
 
-  // Без тега ui: прогон из одного этого класса — не UI-прогон.
-  @ProbeTarget
-  @ExtendWith(AllureEnvironmentExtension.class)
-  static class EnvironmentSample {
+// Без тега ui: прогон из одного этого класса — не UI-прогон.
+@ProbeTarget
+@ExtendWith(AllureEnvironmentExtension.class)
+final class EnvironmentSample {
 
-    @Test
-    void test() {
-    }
+  @Test
+  void test() {
   }
+}
 
-  @ProbeTarget
-  @Tag("ui")
-  @ExtendWith(AllureEnvironmentExtension.class)
-  static class UiSample {
+@ProbeTarget
+@Tag("ui")
+@ExtendWith(AllureEnvironmentExtension.class)
+final class UiSample {
 
-    @Test
-    void test() {
-    }
+  @Test
+  void test() {
   }
+}
 
-  // Порядок как в META-INF/services: AllureEnvironmentExtension раньше той, чей beforeSuite падает.
-  @ProbeTarget
-  @ExtendWith({AllureEnvironmentExtension.class, FailingSuite.class})
-  static class BrokenSuiteSample {
+// Порядок как в META-INF/services: AllureEnvironmentExtension раньше той, чей beforeSuite падает.
+@ProbeTarget
+@ExtendWith({AllureEnvironmentExtension.class, AllureEnvironmentExtensionTest.FailingSuite.class})
+final class BrokenEnvironmentSuiteSample {
 
-    @Test
-    void test() {
-    }
+  @Test
+  void test() {
   }
 }

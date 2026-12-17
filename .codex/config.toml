@@ -1,2 +1,12 @@
-  [mcp_servers.openide]
-    url = "http://127.0.0.1:64343/stream"
+ [mcp_servers.playwright]
+  command = "npx"
+  args = ["-y", "@playwright/mcp@latest"]
+
+ [mcp_servers.amplicode]
+  url = "http://127.0.0.1:64444/stream"
+
+ [mcp_servers.openide]
+  url = "http://127.0.0.1:64343/stream"
+
+ [mcp_servers.openide.env_http_headers]
+  IJ_MCP_LAUNCH_ORIGIN = "IJ_MCP_LAUNCH_ORIGIN"
