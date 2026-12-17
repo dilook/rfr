@@ -17,15 +17,15 @@
 
 ## Создание Page Objects
 
-Используйте навык [rfr-page-objects](../.agents/skills/rfr-page-objects/SKILL.md) для создания Page Objects.
+Используйте навык `rfr-page-objects` для создания Page Objects.
 
 ## Тестовые данные
 
-Используйте навык [rfr-test-data](../.agents/skills/rfr-test-data/SKILL.md) для пользователей, связей, новых предусловий `@User` и SQL-клиентов.
+Используйте навык `rfr-test-data` для пользователей, связей, новых предусловий `@User` и SQL-клиентов.
 
 ## Ревью тестов
 
-Для ревью тестовых данных, Page Objects, ARIA-снимков и скриншотных тестов используйте навык [rfr-test-review](../.agents/skills/rfr-test-review/SKILL.md) или агента `test-reviewer`.
+Для ревью тестовых данных, Page Objects, ARIA-снимков и скриншотных тестов используйте навык `rfr-test-review` или агента `test-reviewer`.
 
 Правила `rfr-test-review` не распространяются на пробы в `jupiter/probe`. При ревью расширений используйте пробы для подтверждения поведения.
 
@@ -45,5 +45,5 @@
 - Успешный snackbar или обновлённая карточка на фронте не доказывают сохранение: Apollo обновляет кэш из ответа мутации. Проверяй независимым чтением: `reload()` страницы, который сбрасывает кэш Apollo, или чтение другим пользователем свежим входом или переходом в его браузере (см. `FriendshipBetweenSessionsTest`).
 - Таблицы People до прихода данных показывают индикатор загрузки (`progressbar` «Loading users»), а «There are no users yet» — только после ответа или при ошибке запроса: проверка пустой вкладки сначала ждёт это сообщение и только потом требует отсутствия `alert`, иначе пропустит ошибку, пришедшую позже.
 - Page Objects не ждут ответов API: перед `reload()`, переходом или сменой вкладки тест проверяет видимый результат действия (сообщение об успехе, новое состояние строки).
-- Скрипт `.claude/hooks/compile.sh` читает JSON хука из stdin: вручную не запускать, компилировать через `./gradlew -q :rfr-e2e:compileTestJava`.
+- Хук `compile.sh` читает JSON из stdin: вручную не запускать, компилировать через `./gradlew -q :rfr-e2e:compileTestJava`.
 - Проба, которая запускает образцы с `@UsePlaywright` через EngineTestKit, оборачивает прогон в `jupiter/probe/IsolatedRun`: Playwright 1.63 оставляет закрытый экземпляр в `ThreadLocal`, и второй вложенный прогон в том же потоке падает с «Playwright connection closed».

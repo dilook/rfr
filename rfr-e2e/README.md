@@ -249,6 +249,6 @@ new AwaitedGqlOperation(page, "GetFeed", travels::reload).await();
 
 ## Агент
 
-Page Objects пишет Claude Code по skill `rfr-page-objects`; UI исследуется через Playwright MCP (`.mcp.json`).
+Page Objects пишет агент по навыку `rfr-page-objects`; UI исследуется через Playwright MCP.
 
 Доказательство корректности теста - запуск gradle таски.
