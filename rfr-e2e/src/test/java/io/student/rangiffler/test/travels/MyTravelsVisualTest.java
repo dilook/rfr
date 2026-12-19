@@ -38,7 +38,7 @@ class MyTravelsVisualTest {
     @Test
     @DisplayName("Фотокарточка Парижа совпадает с эталоном")
     void parisPhotoShouldMatchBaseline(@User TestUser user, Page page) {
-      photo(user, page, "travels-card-paris");
+      photo(user, page, "travels-card-paris-dark");
     }
 
     @Test
