@@ -3,7 +3,8 @@ set -eu
 
 cd "$(dirname "$0")/../.."
 active=$(jq -r '.stop_hook_active // false')
-main=$(git symbolic-ref -q --short refs/remotes/origin/HEAD || printf 'master')
+branch=$(git symbolic-ref -q --short HEAD || true)
+main=$({ [ -n "$branch" ] && git config "branch.$branch.base"; } || git symbolic-ref -q --short refs/remotes/origin/HEAD || printf 'master')
 base=$(git merge-base HEAD "$main")
 
 version() {
