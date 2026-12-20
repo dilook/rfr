@@ -3,7 +3,11 @@ package io.student.rangiffler.ui.component;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.ScreenshotAnimations;
+import com.microsoft.playwright.options.ScreenshotCaret;
 import io.qameta.allure.Step;
+import io.student.rangiffler.visual.BaselineStore;
+import io.student.rangiffler.visual.ScreenshotAssertions;
 import org.junit.jupiter.api.function.Executable;
 
 import java.util.List;
@@ -19,10 +23,12 @@ public final class PeopleTable {
   private final Locator loader;
   private final Locator noPeopleMessage;
   private final Locator errorAlert;
+  private final Locator table;
 
   public PeopleTable(Page page) {
     this.page = page;
     Locator panel = page.getByRole(AriaRole.MAIN).getByRole(AriaRole.TABPANEL);
+    this.table = panel.getByRole(AriaRole.TABLE, new Locator.GetByRoleOptions().setName("People").setExact(true));
     this.rows = panel.getByTestId("people-row");
     this.loader = panel.getByRole(AriaRole.PROGRESSBAR, new Locator.GetByRoleOptions().setName("Loading users").setExact(true));
     this.noPeopleMessage = panel.getByText("There are no users yet", new Locator.GetByTextOptions().setExact(true));
@@ -65,6 +71,19 @@ public final class PeopleTable {
         () -> assertThat(errorAlert).hasCount(0),
         () -> assertThat(rows).hasCount(0)
     );
+    return this;
+  }
+
+  @Step("Сравнить скриншот таблицы людей с эталоном {name}")
+  public PeopleTable checkThatScreenshot(String name) {
+    assertAll(
+        "Таблица людей не готова к съёмке",
+        () -> assertThat(loader).hasCount(0),
+        () -> table.locator("img").all().forEach(image -> assertThat(image).hasJSProperty("complete", true))
+    );
+    new ScreenshotAssertions(BaselineStore.current()).assertMatchesBaseline(name, table.screenshot(
+        new Locator.ScreenshotOptions().setAnimations(ScreenshotAnimations.DISABLED).setCaret(ScreenshotCaret.HIDE)
+    ));
     return this;
   }
 
