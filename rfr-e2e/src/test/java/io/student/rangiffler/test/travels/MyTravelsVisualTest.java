@@ -21,13 +21,13 @@ class MyTravelsVisualTest {
     @Test
     @DisplayName("Фотокарточка Парижа совпадает с эталоном")
     void parisPhotoShouldMatchBaseline(@User TestUser user, Page page) {
-      photo(user, page, "travels-card-paris");
+      photo(user, page, "travels-card-paris-light");
     }
 
     @Test
     @DisplayName("Лента из четырёх фотокарточек совпадает с эталоном")
     void photoFeedShouldMatchBaseline(@User TestUser user, Page page) {
-      feed(user, page, "travels-feed-only-mine");
+      feed(user, page, "travels-feed-only-mine-light");
     }
   }
 
