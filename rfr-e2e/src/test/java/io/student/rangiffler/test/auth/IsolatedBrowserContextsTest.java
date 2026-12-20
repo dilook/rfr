@@ -2,6 +2,7 @@ package io.student.rangiffler.test.auth;
 
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.domain.PeopleTab;
 import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
@@ -31,7 +32,7 @@ public class IsolatedBrowserContextsTest {
     String bobFriendUsername = bob.user().friends().getFirst().username();
     bob.openMyTravels()
         .goToPeople()
-        .clickFriendsTab()
+        .openTab(PeopleTab.FRIENDS)
         .table()
         .checkThatRowsAre(List.of(bobFriendUsername));
   }

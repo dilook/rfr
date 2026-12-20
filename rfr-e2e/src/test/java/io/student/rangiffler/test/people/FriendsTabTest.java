@@ -3,6 +3,7 @@ package io.student.rangiffler.test.people;
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.domain.FriendStatus;
+import io.student.rangiffler.domain.PeopleTab;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import org.junit.jupiter.api.DisplayName;
@@ -17,7 +18,7 @@ public class FriendsTabTest {
   @DisplayName("Вкладка Friends показывает только друзей, без входящих приглашений")
   void friendsTabShouldListOnlyFriends(@User(friends = 1, incomeInvitations = 1) TestUser user, Page page) {
     PeopleLogin.open(page, user)
-        .clickFriendsTab()
+        .openTab(PeopleTab.FRIENDS)
         .table()
         .checkThatRowsAre(usernames(user.friends()));
   }
@@ -26,7 +27,7 @@ public class FriendsTabTest {
   @DisplayName("У друга на вкладке Friends есть кнопка Remove")
   void friendShouldHaveRemoveButton(@User(friends = 1) TestUser user, Page page) {
     PeopleLogin.open(page, user)
-        .clickFriendsTab()
+        .openTab(PeopleTab.FRIENDS)
         .table()
         .row(user.friends().getFirst().username())
         .checkThatStatus(FriendStatus.FRIEND);
@@ -36,7 +37,7 @@ public class FriendsTabTest {
   @DisplayName("Вкладка Friends пуста у пользователя без друзей")
   void friendsTabShouldBeEmptyWithoutFriends(@User TestUser user, Page page) {
     PeopleLogin.open(page, user)
-        .clickFriendsTab()
+        .openTab(PeopleTab.FRIENDS)
         .table()
         .checkThatIsEmpty();
   }
@@ -46,7 +47,7 @@ public class FriendsTabTest {
   void friendShouldMatchAriaSnapshot(@User(friends = 1) TestUser user, Page page) {
     String username = user.friends().getFirst().username();
     PeopleLogin.open(page, user)
-        .clickFriendsTab()
+        .openTab(PeopleTab.FRIENDS)
         .table()
         .row(username)
         .checkThatAriaSnapshot("Russian Federation", FriendStatus.FRIEND);

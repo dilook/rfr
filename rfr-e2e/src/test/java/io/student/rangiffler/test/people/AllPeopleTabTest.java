@@ -3,6 +3,7 @@ package io.student.rangiffler.test.people;
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.domain.FriendStatus;
+import io.student.rangiffler.domain.PeopleTab;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.GqlStubs;
@@ -19,7 +20,7 @@ public class AllPeopleTabTest {
   void allPeopleTabShouldShowLoaderWhilePeopleAreLoading(@User TestUser user, Page page, GqlStubs stubs) {
     PeoplePage people = PeopleLogin.open(page, user);
     HeldOperation held = stubs.hold("GetPeople");
-    people.clickAllPeopleTab()
+    people.openTab(PeopleTab.ALL_PEOPLE)
         .table()
         .checkThatLoaderIsVisible();
     held.release();
@@ -31,7 +32,7 @@ public class AllPeopleTabTest {
   @DisplayName("ARIA-разметка пользователя без связи соответствует снимку")
   void unrelatedUserShouldMatchAriaSnapshot(@User TestUser viewer, @User TestUser stranger, Page page) {
     PeopleLogin.open(page, viewer)
-        .clickAllPeopleTab()
+        .openTab(PeopleTab.ALL_PEOPLE)
         .searchPeople(stranger.username())
         .table()
         .row(stranger.username())

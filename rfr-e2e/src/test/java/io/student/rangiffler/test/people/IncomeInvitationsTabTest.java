@@ -3,6 +3,7 @@ package io.student.rangiffler.test.people;
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.domain.FriendStatus;
+import io.student.rangiffler.domain.PeopleTab;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.ui.page.PeoplePage;
@@ -41,7 +42,7 @@ public class IncomeInvitationsTabTest {
 
   private static PeoplePage openIncomeInvitations(TestUser user, Page page) {
     return PeopleLogin.open(page, user)
-        .clickIncomeInvitationsTab();
+        .openTab(PeopleTab.INCOME_INVITATIONS);
   }
 
   @Test
@@ -49,7 +50,7 @@ public class IncomeInvitationsTabTest {
   void incomingInvitationShouldMatchAriaSnapshot(@User(incomeInvitations = 1) TestUser user, Page page) {
     String username = user.incomeInvitations().getFirst().username();
     PeopleLogin.open(page, user)
-        .clickIncomeInvitationsTab()
+        .openTab(PeopleTab.INCOME_INVITATIONS)
         .table()
         .row(username)
         .checkThatAriaSnapshot("Russian Federation", FriendStatus.INVITATION_RECEIVED);

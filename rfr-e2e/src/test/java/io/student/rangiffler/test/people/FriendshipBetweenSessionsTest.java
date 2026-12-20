@@ -4,6 +4,7 @@ import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.domain.Notification;
+import io.student.rangiffler.domain.PeopleTab;
 import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
@@ -19,7 +20,7 @@ public class FriendshipBetweenSessionsTest {
   @DisplayName("Приглашение в друзья, отправленное из браузера теста, видно приглашённому во входящих в его сессии")
   void invitationSentShouldBeListedInInviteeIncomeInvitations(Page page, @User TestUser alice, @Session @User UserSession bob) {
     PeoplePage people = PeopleLogin.open(page, alice)
-        .clickAllPeopleTab()
+        .openTab(PeopleTab.ALL_PEOPLE)
         .searchPeople(bob.user().username());
     people.table()
         .row(bob.user().username())
@@ -27,7 +28,7 @@ public class FriendshipBetweenSessionsTest {
     people.checkThatNotification(Notification.INVITATION_SENT);
     bob.openMyTravels()
         .goToPeople()
-        .clickIncomeInvitationsTab()
+        .openTab(PeopleTab.INCOME_INVITATIONS)
         .table()
         .row(alice.username())
         .checkThatStatus(FriendStatus.INVITATION_RECEIVED);
@@ -39,13 +40,13 @@ public class FriendshipBetweenSessionsTest {
     TestUser alice = bob.user().incomeInvitations().getFirst();
     PeoplePage invitations = bob.openMyTravels()
         .goToPeople()
-        .clickIncomeInvitationsTab();
+        .openTab(PeopleTab.INCOME_INVITATIONS);
     invitations.table()
         .row(alice.username())
         .clickAccept();
     invitations.checkThatNotification(Notification.INVITATION_ACCEPTED);
     PeopleLogin.open(page, alice)
-        .clickFriendsTab()
+        .openTab(PeopleTab.FRIENDS)
         .table()
         .row(bob.user().username())
         .checkThatStatus(FriendStatus.FRIEND);
@@ -57,13 +58,13 @@ public class FriendshipBetweenSessionsTest {
     TestUser alice = bob.user().incomeInvitations().getFirst();
     PeoplePage invitations = bob.openMyTravels()
         .goToPeople()
-        .clickIncomeInvitationsTab();
+        .openTab(PeopleTab.INCOME_INVITATIONS);
     invitations.table()
         .row(alice.username())
         .clickDecline();
     invitations.checkThatNotification(Notification.INVITATION_DECLINED);
     PeopleLogin.open(page, alice)
-        .clickOutcomeInvitationsTab()
+        .openTab(PeopleTab.OUTCOME_INVITATIONS)
         .table()
         .checkThatIsEmpty();
   }
@@ -74,13 +75,13 @@ public class FriendshipBetweenSessionsTest {
     TestUser invitee = alice.user().outcomeInvitations().getFirst();
     PeoplePage invitations = alice.openMyTravels()
         .goToPeople()
-        .clickOutcomeInvitationsTab();
+        .openTab(PeopleTab.OUTCOME_INVITATIONS);
     invitations.table()
         .row(invitee.username())
         .clickCancel();
     invitations.checkThatNotification(Notification.INVITATION_CANCELLED);
     PeopleLogin.open(page, invitee)
-        .clickIncomeInvitationsTab()
+        .openTab(PeopleTab.INCOME_INVITATIONS)
         .table()
         .checkThatIsEmpty();
   }
@@ -91,13 +92,13 @@ public class FriendshipBetweenSessionsTest {
     TestUser alice = bob.user().friends().getFirst();
     PeoplePage friends = bob.openMyTravels()
         .goToPeople()
-        .clickFriendsTab();
+        .openTab(PeopleTab.FRIENDS);
     friends.table()
         .row(alice.username())
         .clickRemove();
     friends.checkThatNotification(Notification.FRIEND_DELETED);
     PeopleLogin.open(page, alice)
-        .clickFriendsTab()
+        .openTab(PeopleTab.FRIENDS)
         .table()
         .checkThatIsEmpty();
   }
@@ -106,14 +107,14 @@ public class FriendshipBetweenSessionsTest {
   @DisplayName("Пользователь, удалённый другом, перестаёт видеть друга во вкладке Friends")
   void friendRemovedByFormerFriendShouldDisappearFromUserFriends(Page page, @Session @User(friends = 1) UserSession bob) {
     TestUser alice = bob.user().friends().getFirst();
-    PeoplePage friends = PeopleLogin.open(page, alice).clickFriendsTab();
+    PeoplePage friends = PeopleLogin.open(page, alice).openTab(PeopleTab.FRIENDS);
     friends.table()
         .row(bob.user().username())
         .clickRemove();
     friends.checkThatNotification(Notification.FRIEND_DELETED);
     bob.openMyTravels()
         .goToPeople()
-        .clickFriendsTab()
+        .openTab(PeopleTab.FRIENDS)
         .table()
         .checkThatIsEmpty();
   }
