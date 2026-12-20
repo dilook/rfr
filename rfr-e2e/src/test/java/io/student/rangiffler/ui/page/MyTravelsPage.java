@@ -60,7 +60,7 @@ public final class MyTravelsPage {
         AriaRole.BUTTON,
         new Locator.GetByRoleOptions().setName(Pattern.compile("^\\d+ countr(y|ies) visited$"))
     ).click();
-    page.getByRole(AriaRole.TOOLTIP)
+    page.getByRole(AriaRole.DIALOG, new Page.GetByRoleOptions().setName("Photos per country").setExact(true))
         .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(country).setExact(true))
         .click();
     return this;

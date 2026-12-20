@@ -120,12 +120,16 @@ export const VisitedCountries: FC<VisitedCountriesInterface> = ({stat, selectedC
                         boxShadow: "0 8px 24px rgba(16, 24, 20, 0.16)",
                     },
                 },
+                popper: {
+                    role: "dialog",
+                    "aria-label": "Photos per country",
+                },
             }}
         >
             <Button
                 size="small"
                 endIcon={<ExpandMoreRoundedIcon/>}
-                aria-haspopup="true"
+                aria-haspopup="dialog"
                 aria-expanded={open}
                 onClick={() => setOpen(true)}
                 onKeyDown={focusFirstCountry}
