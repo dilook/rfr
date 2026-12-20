@@ -3,12 +3,12 @@ package io.student.rangiffler.test.people;
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.domain.FriendStatus;
-import io.student.rangiffler.domain.PeopleTab;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.network.HeldOperation;
 import io.student.rangiffler.ui.page.PeoplePage;
+import io.student.rangiffler.ui.page.PeopleTab;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

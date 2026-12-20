@@ -1,4 +1,4 @@
-package io.student.rangiffler.domain;
+package io.student.rangiffler.ui.page;
 
 public enum PeopleTab {
 
