@@ -1,0 +1,27 @@
+{
+  "data": {
+    "user": {
+      "id": "edfae608-e21b-4221-9baa-e94fbe2614cd",
+      "friends": {
+        "edges": [
+          {
+            "node": {
+              "id": "abd02266-ce9a-4d2f-b105-a5aa76a2e69b",
+              "username": "gql_stub_friend_from_netherlands",
+              "firstname": null,
+              "surname": null,
+              "avatar": null,
+              "location": {"code": "ru", "name": "Netherlands", "flag": "", "__typename": "Country"},
+              "friendStatus": "FRIEND",
+              "__typename": "User"
+            },
+            "__typename": "UserEdge"
+          }
+        ],
+        "pageInfo": {"hasPreviousPage": false, "hasNextPage": false, "__typename": "PageInfo"},
+        "__typename": "UserConnection"
+      },
+      "__typename": "User"
+    }
+  }
+}

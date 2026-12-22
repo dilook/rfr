@@ -121,23 +121,23 @@ class UsersQueueExtensionTest {
         .findFirst()
         .orElseThrow(() -> new IllegalStateException("Образец " + sample.getSimpleName() + " не опубликовал запись"));
   }
+}
 
-  @ProbeTarget
-  @Execution(ExecutionMode.SAME_THREAD)
-  static class FourStaticUserTests {
+@ProbeTarget
+@Execution(ExecutionMode.SAME_THREAD)
+final class FourStaticUserTests {
 
-    @RepeatedTest(4)
-    void test(@StaticUser TestUser user) {
-    }
+  @RepeatedTest(4)
+  void test(@StaticUser TestUser user) {
   }
+}
 
-  @ProbeTarget
-  static class FailedStaticUser {
+@ProbeTarget
+final class FailedStaticUser {
 
-    @Test
-    void test(@StaticUser TestUser user, TestReporter reporter) {
-      reporter.publishEntry("username", user.username());
-      fail("Образец падает намеренно");
-    }
+  @Test
+  void test(@StaticUser TestUser user, TestReporter reporter) {
+    reporter.publishEntry("username", user.username());
+    fail("Образец падает намеренно");
   }
 }

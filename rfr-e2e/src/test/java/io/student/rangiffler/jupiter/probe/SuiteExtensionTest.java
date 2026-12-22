@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 @Execution(ExecutionMode.SAME_THREAD)
 class SuiteExtensionTest {
 
-  private static final Queue<String> JOURNAL = new ConcurrentLinkedQueue<>();
+  static final Queue<String> JOURNAL = new ConcurrentLinkedQueue<>();
 
   @BeforeEach
   void clearJournal() {
@@ -270,106 +270,106 @@ class SuiteExtensionTest {
       JOURNAL.add("after:" + context.getUniqueId());
     }
   }
+}
 
-  @ProbeTarget
-  @ExtendWith(ContextSuite.class)
-  static class ContextSample {
+@ProbeTarget
+@ExtendWith(SuiteExtensionTest.ContextSuite.class)
+final class ContextSample {
 
-    @Test
-    void test() {
-      JOURNAL.add("test");
-    }
+  @Test
+  void test() {
+    SuiteExtensionTest.JOURNAL.add("test");
   }
+}
 
-  @ProbeTarget
-  @ExtendWith(JournalSuite.class)
-  static class FirstJournalSample {
+@ProbeTarget
+@ExtendWith(SuiteExtensionTest.JournalSuite.class)
+final class FirstJournalSample {
 
-    @Test
-    void test() {
-      JOURNAL.add("test");
-    }
+  @Test
+  void test() {
+    SuiteExtensionTest.JOURNAL.add("test");
   }
+}
 
-  @ProbeTarget
-  @ExtendWith(JournalSuite.class)
-  static class SecondJournalSample {
+@ProbeTarget
+@ExtendWith(SuiteExtensionTest.JournalSuite.class)
+final class SecondJournalSample {
 
-    @Test
-    void test() {
-      JOURNAL.add("test");
-    }
+  @Test
+  void test() {
+    SuiteExtensionTest.JOURNAL.add("test");
   }
+}
 
-  @ProbeTarget
-  @ExtendWith(JournalSuite.class)
-  static class ThirdJournalSample {
+@ProbeTarget
+@ExtendWith(SuiteExtensionTest.JournalSuite.class)
+final class ThirdJournalSample {
 
-    @Test
-    void test() {
-      JOURNAL.add("test");
-    }
+  @Test
+  void test() {
+    SuiteExtensionTest.JOURNAL.add("test");
   }
+}
 
-  @ProbeTarget
-  @ExtendWith({JournalSuite.class, OtherJournalSuite.class})
-  static class TwoSuitesSample {
+@ProbeTarget
+@ExtendWith({SuiteExtensionTest.JournalSuite.class, SuiteExtensionTest.OtherJournalSuite.class})
+final class TwoSuitesSample {
 
-    @Test
-    void test() {
-      JOURNAL.add("test");
-    }
+  @Test
+  void test() {
+    SuiteExtensionTest.JOURNAL.add("test");
   }
+}
 
-  @ProbeTarget
-  @ExtendWith(JournalSuite.class)
-  static class FailedTestSample {
+@ProbeTarget
+@ExtendWith(SuiteExtensionTest.JournalSuite.class)
+final class FailedTestSample {
 
-    @Test
-    void test() {
-      JOURNAL.add("test");
-      fail("Образец падает намеренно");
-    }
+  @Test
+  void test() {
+    SuiteExtensionTest.JOURNAL.add("test");
+    fail("Образец падает намеренно");
   }
+}
 
-  @ProbeTarget
-  @ExtendWith(FailingBeforeSuite.class)
-  static class FirstBrokenSetupSample {
+@ProbeTarget
+@ExtendWith(SuiteExtensionTest.FailingBeforeSuite.class)
+final class FirstBrokenSetupSample {
 
-    @Test
-    void test() {
-      JOURNAL.add("test");
-    }
+  @Test
+  void test() {
+    SuiteExtensionTest.JOURNAL.add("test");
   }
+}
 
-  @ProbeTarget
-  @ExtendWith(FailingBeforeSuite.class)
-  static class SecondBrokenSetupSample {
+@ProbeTarget
+@ExtendWith(SuiteExtensionTest.FailingBeforeSuite.class)
+final class SecondBrokenSetupSample {
 
-    @Test
-    void test() {
-      JOURNAL.add("test");
-    }
+  @Test
+  void test() {
+    SuiteExtensionTest.JOURNAL.add("test");
   }
+}
 
-  @ProbeTarget
-  @ExtendWith(BrokenSuite.class)
-  static class BrokenSuiteSample {
+@ProbeTarget
+@ExtendWith(SuiteExtensionTest.BrokenSuite.class)
+final class BrokenSuiteSample {
 
-    @Test
-    void test() {
-      JOURNAL.add("test");
-    }
+  @Test
+  void test() {
+    SuiteExtensionTest.JOURNAL.add("test");
   }
+}
 
-  // FailingAfterSuite подключён последним: Store закрывает его первым, и проба видит, закроется ли после него JournalSuite.
-  @ProbeTarget
-  @ExtendWith({JournalSuite.class, FailingAfterSuite.class})
-  static class BrokenTeardownSample {
+// FailingAfterSuite подключён последним: Store закрывает его первым, и проба видит, закроется ли после него JournalSuite.
+@ProbeTarget
+@ExtendWith({SuiteExtensionTest.JournalSuite.class, SuiteExtensionTest.FailingAfterSuite.class})
+final class BrokenTeardownSample {
 
-    @Test
-    void test() {
-      JOURNAL.add("test");
-    }
+  @Test
+  void test() {
+    SuiteExtensionTest.JOURNAL.add("test");
   }
 }

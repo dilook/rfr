@@ -15,4 +15,8 @@ public final class RandomDataUtils {
   public static String randomPassword() {
     return "p" + UUID.randomUUID().toString().replace("-", "").substring(0, 9);
   }
+
+  public static String randomErrorMessage() {
+    return "Тестовая ошибка " + UUID.randomUUID();
+  }
 }
