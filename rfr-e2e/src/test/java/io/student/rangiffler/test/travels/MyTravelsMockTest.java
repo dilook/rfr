@@ -9,6 +9,8 @@ import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.ui.page.MyTravelsPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -97,5 +99,23 @@ public class MyTravelsMockTest {
         .checkThatLikesAre(likes);
     travels.photo(MockPhoto.PARIS.description())
         .checkThatLikesAre(MockPhoto.PARIS.likes());
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(MockPhoto.class)
+  @DisplayName("ARIA-разметка фотокарточки соответствует снимку")
+  void cardMatchesAriaSnapshot(MockPhoto photo, @User TestUser user, Page page) {
+    TravelsLogin.open(page, user)
+        .clickWithFriends()
+        .photo(photo.description())
+        .checkThatAriaSnapshot(photo.description(), photo.country(), photo.own(), false, photo.likes());
+  }
+
+  @Test
+  @DisplayName("ARIA-разметка меню Photo actions соответствует снимку")
+  void photoActionsMenuShouldMatchAriaSnapshot(@User TestUser user, Page page) {
+    MyTravelsPage travels = TravelsLogin.open(page, user);
+    travels.photo(MockPhoto.PARIS.description()).clickPhotoActions();
+    travels.checkThatAriaSnapshot();
   }
 }

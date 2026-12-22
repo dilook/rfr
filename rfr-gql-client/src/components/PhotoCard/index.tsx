@@ -105,7 +105,11 @@ export const PhotoCard: FC<PhotoCardInterface> = ({photo, onEditClick}) => {
                     <>
                         <Tooltip title="Actions">
                             <IconButton
+                                id={`${descriptionId}-actions`}
                                 aria-label="Photo actions"
+                                aria-haspopup="menu"
+                                aria-expanded={Boolean(menuAnchor)}
+                                aria-controls={menuAnchor ? `${descriptionId}-menu` : undefined}
                                 size="small"
                                 onClick={openMenu}
                                 sx={{
@@ -124,6 +128,7 @@ export const PhotoCard: FC<PhotoCardInterface> = ({photo, onEditClick}) => {
                             anchorEl={menuAnchor}
                             open={Boolean(menuAnchor)}
                             onClose={closeMenu}
+                            slotProps={{list: {id: `${descriptionId}-menu`, "aria-labelledby": `${descriptionId}-actions`}}}
                             anchorOrigin={{vertical: "bottom", horizontal: "right"}}
                             transformOrigin={{vertical: "top", horizontal: "right"}}
                         >

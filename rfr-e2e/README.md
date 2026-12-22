@@ -62,13 +62,18 @@ extension'ов, стоящих после упавшего, поэтому `Allu
 | `rfr.auth.migrations` | `filesystem:../rfr-auth/src/main/resources/db/migration/rangiffler-auth` |
 | `rfr.api.migrations` | `filesystem:../rfr-api/src/main/resources/db/migration/rangiffler-api` |
 | `rfr.db.username` / `rfr.db.password` | `root` / `secret` |
+| `rfr.browser` | `chromium` — браузер Playwright |
 | `rfr.headless` | `true` |
 | `rfr.action.timeout` | `5` — секунд на одно действие Playwright: клик, ввод, ожидание элемента или ответа |
 | `rfr.navigation.timeout` | `30` — секунд на переход Playwright: `navigate`, `reload`, `waitForURL` |
-| `rfr.viewport.width` / `rfr.viewport.height` | `1920` / `1080` — размер окна браузера |
+| `rfr.viewport.width` / `rfr.viewport.height` | `1920` / `1080` — размер области просмотра в пикселях |
+| `rfr.screenshot.dir` | `src/test/resources/screenshots` — каталог эталонов относительно `rfr-e2e` |
+| `rfr.updateScreenshots` | `false` — при `true` тесты создают недостающие эталоны и обновляют отличающиеся |
 | `rfr.trace.dir` | `build/traces` — каталог трасс упавших UI-тестов, относительно `rfr-e2e`; старые трассы не удаляются |
 
-Браузер всегда Chromium, атрибут для `getByTestId` — `data-test-id` (`jupiter/extension/PlaywrightOptions`).
+Задача `:rfr-e2e:installPlaywright` по умолчанию устанавливает Chromium. Браузер для запуска выбирает `TestConfig.browser()`.
+Для воспроизводимости снимков `PlaywrightOptions` задаёт масштаб устройства 1, светлую тему, предпочтение сокращённой
+анимации, локаль `en-US` и часовой пояс `UTC`. Атрибут для `getByTestId` — `data-test-id`.
 
 ## Архитектура
 
@@ -77,7 +82,8 @@ extension'ов, стоящих после упавшего, поэтому `Allu
 | Пакет | Что лежит |
 |---|---|
 | `config` | `TestConfig` — единственная точка чтения настроек |
-| `jupiter` | всё про JUnit: `annotation` (`@UiTest` — UI-тест: тег `ui`, `@UsePlaywright` с `PlaywrightOptions`, `BrowserTimeoutExtension`, `TraceExtension` и `GqlStubsExtension`; `@User` с `friends`, `incomeInvitations` и `outcomeInvitations`, `@StaticUser`, `@Session` — дополнительная сессия браузера на параметре `UserSession` с `@User` или `GuestSession`, `@ProbeTarget`), `extension` (`PlaywrightOptions` — опции браузера для `@UsePlaywright`; `BrowserTimeoutExtension` — тайм-ауты действий и переходов Playwright на контексте браузера теста, их же `configure()` задаёт контекстам сессий; `TraceExtension` — трасса каждого контекста браузера теста, сохраняется в `rfr.trace.dir` и прикладывается к Allure только у упавших тестов, трассы сессий запускает и останавливает `SessionExtension` через `TraceExtension.startTraceAndSaveToStore()` и `TraceExtension.stopTraceAndAttachToReport()`, и только у теста с подключённым `TraceExtension`; `UserExtension` — создаёт пользователя для каждого параметра с `@User` и отдаёт его по индексу параметра через `user()`, `UsersQueueExtension`; `SessionExtension` — создаёт сессии `@Session` в `beforeTestExecution` из браузера `@UsePlaywright`, с трассой каждого контекста при подключённом `TraceExtension`; `SuiteExtension` — extension уровня всего прогона, его исполняет `SuiteRun` из корневого Store; `AllureEnvironmentExtension` — окружение прогона в отчёте Allure, `StandReadinessExtension` — ожидание стенда и `StandSchemaExtension` — сверка схем БД с миграциями бэкендов, все подключены через ServiceLoader именно в этом порядке), `condition` (`ProbeTargetCondition` — класс-образец выполняется только из EngineTestKit), `probe` (`UserExtensionTest`, `UsersQueueExtensionTest`, `SuiteExtensionTest`, `StandReadinessExtensionTest`, `AllureEnvironmentExtensionTest`, `TraceExtensionTest`, `SessionExtensionTest`, `GqlStubsExtensionTest` — тесты расширений через EngineTestKit; `MigrationDbClientTest` — сверка схемы на временной схеме MySQL) |
+| `jupiter` | всё про JUnit: `annotation` (`@UiTest` — UI-тест: тег `ui`, `@UsePlaywright` с `PlaywrightOptions`, `BrowserTimeoutExtension`, `TraceExtension`, `GqlStubsExtension` и `ScreenshotDiffExtension`; `@User` с `friends`, `incomeInvitations` и `outcomeInvitations`, `@StaticUser`, `@Session` — дополнительная сессия браузера на параметре `UserSession` с `@User` или `GuestSession`, `@ProbeTarget`), `extension` (`PlaywrightOptions` — опции браузера для `@UsePlaywright`; `BrowserTimeoutExtension` — тайм-ауты действий и переходов Playwright на контексте браузера теста, их же `configure()` задаёт контекстам сессий; `TraceExtension` — трасса каждого контекста браузера теста, сохраняется в `rfr.trace.dir` и прикладывается к Allure только у упавших тестов, трассы сессий запускает и останавливает `SessionExtension` через `TraceExtension.startTraceAndSaveToStore()` и `TraceExtension.stopTraceAndAttachToReport()`, и только у теста с подключённым `TraceExtension`; `ScreenshotDiffExtension` — прикладывает ImageDiff к отчёту Allure при несовпадении скриншотов; `UserExtension` — создаёт пользователя для каждого параметра с `@User` и отдаёт его по индексу параметра через `user()`, `UsersQueueExtension`; `SessionExtension` — создаёт сессии `@Session` в `beforeTestExecution` из браузера `@UsePlaywright`, с трассой каждого контекста при подключённом `TraceExtension`; `SuiteExtension` — extension уровня всего прогона, его исполняет `SuiteRun` из корневого Store; `AllureEnvironmentExtension` — окружение прогона в отчёте Allure, `StandReadinessExtension` — ожидание стенда и `StandSchemaExtension` — сверка схем БД с миграциями бэкендов, все подключены через ServiceLoader именно в этом порядке), `condition` (`ProbeTargetCondition` — класс-образец выполняется только из EngineTestKit), `probe` (`UserExtensionTest`, `UsersQueueExtensionTest`, `SuiteExtensionTest`, `StandReadinessExtensionTest`, `AllureEnvironmentExtensionTest`, `TraceExtensionTest`, `SessionExtensionTest`, `GqlStubsExtensionTest`, `ScreenshotDiffExtensionTest` — тесты расширений через EngineTestKit; `ScreenshotAssertionsTest` — проверка сравнения и записи эталонов; `MigrationDbClientTest` — сверка схемы на временной схеме MySQL) |
+| `visual` | `BaselineStore` читает и записывает PNG для текущей ОС и браузера. `ScreenshotAssertions` сравнивает снимки через `image-comparison`. При несовпадении `ScreenshotMismatchError` передаёт расширению `ScreenshotDiff` с изображениями для Allure. |
 | `data` | тестовые данные и их владельцы: `TestUser`, `UserRequest` — описание пользователя из `@User`, собирает цепочку `UserFixture`, `MockPhoto` — фото mock-ленты rfr-api с описанием, страной и признаком своего фото, которые тесты ленты передают в Page Objects вместо литералов; `fixture` — `UserFixture` и её реализации: `SingleUserFixture` и декораторы `UserWithFriendsFixture`, `UserWithIncomeInvitationsFixture`, `UserWithOutcomeInvitationsFixture`, `StaticUserFixture` — пользователь из общего пула, берётся из очереди и возвращается в неё; `clients` — `AuthUserDbClient`, `ApiUserDbClient`, `MigrationDbClient` — Flyway validate одной схемы и команда исправления расхождения, `TemporarySchemaDbClient` — временная схема с каталогом миграций для проб |
 | `stand` | стенд под тестами: `Stand` ждёт готовности всех сервисов стенда до общего срока, `StandService` — готовность одного сервиса: `JdbcStandService` (JDBC-подключение выполняет `SELECT 1`), `HttpStandService` (подходящий HTTP-статус) |
 | `domain` | понятия предметной области, общие для страниц и тестов: enum `PeopleAction` (кнопки строки People) и `Notification` (тексты сообщений snackbar) хранят только тексты, `FriendStatus` — статус дружбы, как в GraphQL-схеме, с кнопками строки People и плашкой Waiting... для него; локаторы строят компоненты `ui` |
@@ -100,6 +106,63 @@ SQL для подготовки и очистки тестовых данных 
 Фикстура попадает в Store по индексу параметра до вызова `create()`. Параметр `@User TestUser` получает самого пользователя.
 Для `@Session @User UserSession` расширение `SessionExtension` в `beforeTestExecution` берёт пользователя по тому же индексу,
 а фикстура сессии выполняет вход через UI в отдельном контексте. За удаление пользователя отвечает фикстура из Store `UserExtension`.
+
+### ARIA-снимки
+
+ARIA-снимок проверяет дерево доступности компонента. В `PeopleRow` он фиксирует порядок ячеек, кнопки и плашку
+ожидания для каждого `FriendStatus`. В `PhotoCard` он проверяет доступное имя карточки, наличие меню действий
+у своего фото, состояние кнопки лайка и счётчик. Внешний вид этих элементов проверяют скриншотные тесты.
+
+Шаблон хранится в Page Object. Метод `assertThat(locator).matchesAriaSnapshot(...)` с `/children: deep-equal`
+проверяет полный состав и порядок дочерних элементов. Ожидаемые значения компонент подставляет через `.formatted(...)`.
+Например, в `MyTravelsMockTest` данные карточки берутся из `MockPhoto`.
+
+```java
+MockPhoto photo = MockPhoto.PARIS;
+TravelsLogin.open(page, user)
+    .photo(photo.description())
+    .checkThatAriaSnapshot(photo.description(), photo.country(), photo.own(), false, photo.likes());
+```
+
+### Скриншотные тесты
+
+`MyTravelsVisualTest` сравнивает с эталонами карточку Парижа и ленту из четырёх своих фотографий.
+Когда стенд запущен, выполните команду из корня проекта.
+
+```bash
+./gradlew e2e --tests '*MyTravelsVisualTest'
+```
+
+Тест передаёт имя эталона без пути и расширения. `BaselineStore.current()` выбирает файл
+`<rfr.screenshot.dir>/<ОС>/<браузер>/<имя>.png`, где ОС — `macos`, `linux` или `windows`.
+Например, эталон карточки находится в `src/test/resources/screenshots/macos/chromium/travels-card-paris.png`.
+Размер области просмотра в путь не входит, поэтому при обновлении сохраняйте те же размеры, что и при проверке.
+
+**В CI на Ubuntu оба теста будут пропущены**, пока в репозитории есть эталоны только для macOS и Chromium.
+Для сравнения в CI нужны снимки из `linux/chromium`.
+
+| Состояние эталона | Обычный запуск | `-Prfr.updateScreenshots=true` |
+|---|---|---|
+| Файл отсутствует | Skipped, в сообщении указан путь | Skipped, файл создан |
+| Снимки совпадают с учётом допуска | Passed | Passed, файл не меняется |
+| Отличаются пиксели или размеры | Failed, в Allure приложен ImageDiff | Skipped, файл обновлён |
+
+При падении откройте вложение `Screenshot diff for '<имя>'` в Allure. Оно содержит эталон, фактический снимок
+и изображение с выделенными отличиями. При разных размерах вместо карты отличий отображается фактический снимок,
+а сообщение об ошибке указывает размеры обоих изображений.
+
+Если изменение интерфейса ожидаемо, запустите нужные тесты с записью эталонов, затем повторите проверку без флага.
+
+```bash
+./gradlew e2e --tests '*MyTravelsVisualTest' -Prfr.updateScreenshots=true
+./gradlew e2e --tests '*MyTravelsVisualTest'
+```
+
+Убедитесь, что оба теста прошли. Просмотрите новые и изменённые PNG и добавьте их в PR для визуального ревью.
+
+В каждом тесте выполняйте одну скриншотную проверку. Перед съёмкой дождитесь готовности компонента и загрузки
+изображений, как в `MyTravelsPage.checkThatCardsScreenshot`. При съёмке отключите анимации и скройте каретку.
+Вызывайте `assertMatchesBaseline` вне `assertAll`, чтобы JUnit сохранил статус Skipped при отсутствии или записи эталона.
 
 ### GraphQL в UI-тестах
 
@@ -140,6 +203,10 @@ new AwaitedGqlOperation(page, "GetFeed", travels::reload).await();
 
 Правила написания UI-сценариев выше относятся к пакету `test`. Пробы в `jupiter/probe` проверяют саму инфраструктуру.
 Например, `SessionExtensionTest` намеренно закрывает контекст, чтобы воспроизвести ошибку очистки.
+
+`ScreenshotAssertionsTest` проверяет создание, обновление и сохранение эталонов во временном каталоге.
+`ScreenshotDiffExtensionTest` проверяет вложения ImageDiff для прямой ошибки, вложенных `assertAll`, причин
+и подавленных исключений. Одна и та же ошибка даёт одно вложение, посторонние ошибки не создают ImageDiff.
 
 Образцы с `@ProbeTarget` объявлены в том же файле, что и проба, как отдельные `final`-классы верхнего уровня
 с доступом в пределах пакета. Например, `UiSample` находится в `AllureEnvironmentExtensionTest.java`.
