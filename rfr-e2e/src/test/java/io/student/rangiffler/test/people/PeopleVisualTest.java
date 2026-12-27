@@ -6,6 +6,7 @@ import io.student.rangiffler.jupiter.annotation.Theme;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.GqlStubs;
+import io.student.rangiffler.ui.page.PeopleTab;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -40,6 +41,7 @@ class PeopleVisualTest {
   private void friends(Page page, GqlStubs stubs, TestUser user, String name) {
     stubs.shouldReturnBody("GetFriends", "/graphql/get-friends-with-stub-friend.json");
     PeopleLogin.open(page, user)
+        .openTab(PeopleTab.FRIENDS)
         .table()
         .checkThatRowsAre(List.of("gql_stub_friend"))
         .checkThatScreenshot(name);
