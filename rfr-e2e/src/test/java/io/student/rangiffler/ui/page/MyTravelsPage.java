@@ -10,6 +10,7 @@ import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.ui.component.HeaderComponent;
 import io.student.rangiffler.ui.component.PhotoCard;
+import io.student.rangiffler.ui.component.PhotoDialog;
 import io.student.rangiffler.ui.component.SidebarComponent;
 import io.student.rangiffler.ui.component.Snackbar;
 import io.student.rangiffler.visual.BaselineStore;
@@ -29,6 +30,7 @@ public final class MyTravelsPage {
   private final HeaderComponent header;
   private final SidebarComponent sidebar;
   private final Snackbar snackbar;
+  private final PhotoDialog photoDialog;
 
   public MyTravelsPage(Page page) {
     this.page = page;
@@ -36,6 +38,7 @@ public final class MyTravelsPage {
     this.header = new HeaderComponent(page);
     this.sidebar = new SidebarComponent(page);
     this.snackbar = new Snackbar(page);
+    this.photoDialog = new PhotoDialog(page);
   }
 
   @Step("Открыть My Travels")
@@ -46,6 +49,12 @@ public final class MyTravelsPage {
 
   public PhotoCard photo(String description) {
     return new PhotoCard(card(description), description);
+  }
+
+  @Step("Открыть диалог Add photo")
+  public PhotoDialog clickAddPhoto() {
+    button("Add photo").click();
+    return photoDialog;
   }
 
   @Step("Переключить ленту на With friends")
