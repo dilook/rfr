@@ -3,6 +3,7 @@ package io.student.rangiffler.jupiter.probe;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Route;
 import com.microsoft.playwright.TimeoutError;
 import com.microsoft.playwright.impl.junit.BrowserExtension;
 import com.microsoft.playwright.junit.UsePlaywright;
@@ -77,6 +78,16 @@ class SessionExtensionTest {
   @DisplayName("GuestSession получает страницу в отдельном контексте, а не страницу @UsePlaywright")
   void guestSessionShouldGetPageInSeparateContext() {
     assertEquals("true", entry(SeparateContext.class).get("separate"), "GuestSession получила контекст @UsePlaywright");
+  }
+
+  @Test
+  @DisplayName("Относительный адрес в GuestSession открывается от адреса фронта, как в Page теста")
+  void guestSessionShouldResolveRelativeUrlAgainstFront() {
+    assertEquals(
+        TestConfig.frontUrl() + "/relative-probe",
+        entry(RelativeNavigation.class).get("url"),
+        "GuestSession не открыла относительный адрес от адреса фронта"
+    );
   }
 
   @Test
@@ -364,6 +375,18 @@ final class SeparateContext {
   @Test
   void test(Page page, @Session GuestSession guest, TestReporter reporter) {
     reporter.publishEntry("separate", String.valueOf(guest.page().context() != page.context()));
+  }
+}
+
+@ProbeTarget
+@UsePlaywright(PlaywrightOptions.class)
+final class RelativeNavigation {
+
+  @Test
+  void test(@Session GuestSession guest, TestReporter reporter) {
+    guest.page().context().route("**/*", route -> route.fulfill(new Route.FulfillOptions().setStatus(200).setBody("")));
+    guest.page().navigate("/relative-probe");
+    reporter.publishEntry("url", guest.page().url());
   }
 }
 

@@ -2,10 +2,8 @@ package io.student.rangiffler.jupiter.extension;
 
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
-import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.impl.junit.BrowserExtension;
 import com.microsoft.playwright.junit.Options;
-import io.qameta.allure.Allure;
 import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.Theme;
 import io.student.rangiffler.jupiter.annotation.User;
@@ -101,7 +99,8 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Afte
 
   private static BrowserContext newContext(ExtensionContext test) {
     Optional<Theme.Mode> mode = ThemeExtension.mode(test);
-    Browser.NewContextOptions options = new PlaywrightOptions().getOptions().contextOptions;
+    Options playwright = new PlaywrightOptions().getOptions();
+    Browser.NewContextOptions options = playwright.contextOptions.setBaseURL(playwright.baseUrl);
     mode.ifPresent(theme -> options.setColorScheme(theme.scheme()));
     BrowserContext browserContext = BrowserExtension.getOrCreateBrowser(test).newContext(options);
     mode.ifPresent(theme -> browserContext.addInitScript(theme.script()));
