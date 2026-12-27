@@ -10,6 +10,7 @@ import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.ui.component.HeaderComponent;
 import io.student.rangiffler.ui.component.PhotoCard;
+import io.student.rangiffler.ui.component.PhotoDialog;
 import io.student.rangiffler.ui.component.SidebarComponent;
 import io.student.rangiffler.ui.component.Snackbar;
 import io.student.rangiffler.visual.BaselineStore;
@@ -29,6 +30,7 @@ public final class MyTravelsPage {
   private final HeaderComponent header;
   private final SidebarComponent sidebar;
   private final Snackbar snackbar;
+  private final PhotoDialog photoDialog;
 
   public MyTravelsPage(Page page) {
     this.page = page;
@@ -36,6 +38,7 @@ public final class MyTravelsPage {
     this.header = new HeaderComponent(page);
     this.sidebar = new SidebarComponent(page);
     this.snackbar = new Snackbar(page);
+    this.photoDialog = new PhotoDialog(page);
   }
 
   @Step("Открыть My Travels")
@@ -48,21 +51,49 @@ public final class MyTravelsPage {
     return new PhotoCard(card(description), description);
   }
 
+  @Step("Открыть диалог Add photo")
+  public PhotoDialog clickAddPhoto() {
+    button("Add photo").click();
+    return photoDialog;
+  }
+
   @Step("Переключить ленту на With friends")
   public MyTravelsPage clickWithFriends() {
     button("With friends").click();
     return this;
   }
 
-  @Step("Выбрать страну {country} в списке посещённых стран")
-  public MyTravelsPage selectCountry(String country) {
+  @Step("Открыть список посещённых стран")
+  public MyTravelsPage clickVisitedCountries() {
     main.getByRole(
         AriaRole.BUTTON,
         new Locator.GetByRoleOptions().setName(Pattern.compile("^\\d+ countr(y|ies) visited$"))
     ).click();
-    page.getByRole(AriaRole.TOOLTIP)
-        .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(country).setExact(true))
-        .click();
+    return this;
+  }
+
+  @Step("Проверить, что счётчик {countries} посещённых стран открывает список диалогом Photos per country")
+  public MyTravelsPage checkThatCountriesAriaSnapshot(int countries) {
+    Locator counter = main.getByRole(AriaRole.BUTTON).filter(
+        new Locator.FilterOptions().setHasText(Pattern.compile("^" + visited(countries) + "$"))
+    );
+    assertAll(
+        "Счётчик " + visited(countries) + " не открывает список стран диалогом Photos per country",
+        () -> assertThat(countries()).matchesAriaSnapshot("""
+            - dialog "Photos per country":
+              - heading "Photos per country" [level=6]
+              - list
+            """),
+        () -> assertThat(counter).hasAttribute("aria-expanded", "true"),
+        () -> assertThat(counter).hasAttribute("aria-haspopup", "dialog")
+    );
+    return this;
+  }
+
+  @Step("Выбрать страну {country} в списке посещённых стран")
+  public MyTravelsPage selectCountry(String country) {
+    clickVisitedCountries();
+    countries().getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(country).setExact(true)).click();
     return this;
   }
 
@@ -116,7 +147,7 @@ public final class MyTravelsPage {
     assertAll(
         "Лента My Travels не показывает " + photos + " фото со счётчиком посещённых стран " + countries,
         () -> assertThat(main.getByRole(AriaRole.ARTICLE)).hasCount(photos),
-        () -> assertThat(button(countries + (countries == 1 ? " country" : " countries") + " visited")).isVisible()
+        () -> assertThat(button(visited(countries))).isVisible()
     );
     return this;
   }
@@ -174,6 +205,14 @@ public final class MyTravelsPage {
   @Step("Выйти из приложения")
   public WelcomePage logout() {
     return header.clickLogout();
+  }
+
+  private String visited(int countries) {
+    return countries + (countries == 1 ? " country" : " countries") + " visited";
+  }
+
+  private Locator countries() {
+    return page.getByRole(AriaRole.DIALOG, new Page.GetByRoleOptions().setName("Photos per country").setExact(true));
   }
 
   private Locator card(String description) {

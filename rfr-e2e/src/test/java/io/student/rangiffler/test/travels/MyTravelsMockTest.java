@@ -60,6 +60,14 @@ public class MyTravelsMockTest {
   }
 
   @Test
+  @DisplayName("Счётчик посещённых стран открывает список диалогом Photos per country")
+  void visitedCountriesOpenAsNamedDialog(Page page, @User TestUser user) {
+    TravelsLogin.open(page, user)
+        .clickVisitedCountries()
+        .checkThatCountriesAriaSnapshot(MY_COUNTRIES);
+  }
+
+  @Test
   @DisplayName("У своего фото есть меню Photo actions")
   void ownPhotoShouldHavePhotoActions(@User TestUser user, Page page) {
     TravelsLogin.open(page, user)

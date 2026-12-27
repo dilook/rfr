@@ -9,6 +9,7 @@ import io.student.rangiffler.network.AwaitedGqlOperation;
 import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.session.UserSession;
 import io.student.rangiffler.ui.page.PeoplePage;
+import io.student.rangiffler.ui.page.PeopleTab;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -23,11 +24,11 @@ public class IsolatedGqlStubsTest {
   void sessionStubShouldNotAffectMainContextTest(Page page, @User(friends = 1) TestUser alice, @Session(useStubs = true) @User UserSession bob) {
     bob.stubs().orElseThrow().shouldReturnBody("GetFriends", "/graphql/get-friends-with-stub-friend.json");
     PeopleLogin.open(page, alice)
-        .clickFriendsTab()
+        .openTab(PeopleTab.FRIENDS)
         .table()
         .checkThatRowsAre(List.of(alice.friends().getFirst().username()));
     bob.openPeople()
-        .clickFriendsTab()
+        .openTab(PeopleTab.FRIENDS)
         .table()
         .checkThatRowsAre(List.of("gql_stub_friend"));
   }
@@ -37,11 +38,11 @@ public class IsolatedGqlStubsTest {
   void mainStubShouldNotAffectSessionContextTest(Page page, GqlStubs aliceStub, @User TestUser alice, @Session(useStubs = true) @User UserSession bob) {
     aliceStub.shouldReturnBody("GetFriends", "/graphql/get-friends-with-stub-friend.json");
     PeopleLogin.open(page, alice)
-        .clickFriendsTab()
+        .openTab(PeopleTab.FRIENDS)
         .table()
         .checkThatRowsAre(List.of("gql_stub_friend"));
-    PeoplePage people = bob.openPeople().clickAllPeopleTab();
-    new AwaitedGqlOperation(bob.page(), "GetFriends", people::clickFriendsTab).await();
+    PeoplePage people = bob.openPeople().openTab(PeopleTab.ALL_PEOPLE);
+    new AwaitedGqlOperation(bob.page(), "GetFriends", () -> people.openTab(PeopleTab.FRIENDS)).await();
     people.table().checkThatIsEmpty();
   }
 
@@ -53,7 +54,7 @@ public class IsolatedGqlStubsTest {
     bob.stubs().orElseThrow().shouldReturnBody("GetFriends", "/graphql/get-friends-with-stub-friend-netherlands.json");
 
     PeopleLogin.open(page, alice)
-        .clickFriendsTab()
+        .openTab(PeopleTab.FRIENDS)
         .table()
         .checkThatRowsAre(List.of("gql_stub_friend"));
     bob.openPeople()

@@ -6,6 +6,7 @@ import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.session.UserSession;
+import io.student.rangiffler.ui.page.PeopleTab;
 import io.student.rangiffler.ui.page.WelcomePage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,7 +32,7 @@ public class IsolatedBrowserContextsTest {
     String bobFriendUsername = bob.user().friends().getFirst().username();
     bob.openMyTravels()
         .goToPeople()
-        .clickFriendsTab()
+        .openTab(PeopleTab.FRIENDS)
         .table()
         .checkThatRowsAre(List.of(bobFriendUsername));
   }

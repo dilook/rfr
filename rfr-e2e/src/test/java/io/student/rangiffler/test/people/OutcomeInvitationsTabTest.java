@@ -6,6 +6,7 @@ import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.ui.page.PeoplePage;
+import io.student.rangiffler.ui.page.PeopleTab;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -41,7 +42,7 @@ public class OutcomeInvitationsTabTest {
 
   private static PeoplePage openOutcomeInvitations(TestUser user, Page page) {
     return PeopleLogin.open(page, user)
-        .clickOutcomeInvitationsTab();
+        .openTab(PeopleTab.OUTCOME_INVITATIONS);
   }
 
   @Test
@@ -49,7 +50,7 @@ public class OutcomeInvitationsTabTest {
   void outgoingInvitationShouldMatchAriaSnapshot(@User(outcomeInvitations = 1) TestUser user, Page page) {
     String username = user.outcomeInvitations().getFirst().username();
     PeopleLogin.open(page, user)
-        .clickOutcomeInvitationsTab()
+        .openTab(PeopleTab.OUTCOME_INVITATIONS)
         .table()
         .row(username)
         .checkThatAriaSnapshot("Russian Federation", FriendStatus.INVITATION_SENT);

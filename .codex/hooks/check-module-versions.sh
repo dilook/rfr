@@ -3,7 +3,19 @@ set -eu
 
 cd "$(dirname "$0")/../.."
 active=$(jaq -r '.stop_hook_active // false')
-main=$(git symbolic-ref -q --short refs/remotes/origin/HEAD || printf 'master')
+respond() {
+  if [ "$active" = true ]; then
+    jaq -n --arg reason "$1" '{systemMessage: $reason}'
+  else
+    jaq -n --arg reason "$1" '{decision: "block", reason: $reason}'
+  fi
+}
+branch=$(git symbolic-ref -q --short HEAD || true)
+main=$({ [ -n "$branch" ] && git config "branch.$branch.base"; } || git symbolic-ref -q --short refs/remotes/origin/HEAD || printf 'master')
+if ! git rev-parse -q --verify "$main^{commit}" >/dev/null; then
+  respond "Проверка минорных версий модулей не выполнена: база ветки «${main}» не найдена, задай существующую ветку командой git config branch.${branch}.base <целевая-ветка>"
+  exit 0
+fi
 base=$(git merge-base HEAD "$main")
 
 version() {
@@ -60,10 +72,5 @@ if [ -z "$messages" ]; then
   printf '{}\n'
   exit 0
 fi
-reason="Проверка минорных версий модулей:
+respond "Проверка минорных версий модулей:
 $messages"
-if [ "$active" = true ]; then
-  jaq -n --arg reason "$reason" '{systemMessage: $reason}'
-else
-  jaq -n --arg reason "$reason" '{decision: "block", reason: $reason}'
-fi
