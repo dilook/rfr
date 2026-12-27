@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 @UiTest
-class MyPeopleVisualTest {
+class PeopleVisualTest {
 
   @Nested
   @Theme(Theme.Mode.LIGHT)
