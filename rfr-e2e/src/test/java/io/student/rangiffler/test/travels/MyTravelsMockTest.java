@@ -64,7 +64,7 @@ public class MyTravelsMockTest {
   void visitedCountriesOpenAsNamedDialog(Page page, @User TestUser user) {
     TravelsLogin.open(page, user)
         .clickVisitedCountries()
-        .checkThatCountriesAriaSnapshot(MY_COUNTRIES + " countries visited");
+        .checkThatCountriesAriaSnapshot(MY_COUNTRIES);
   }
 
   @Test

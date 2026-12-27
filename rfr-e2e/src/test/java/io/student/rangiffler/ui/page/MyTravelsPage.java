@@ -72,19 +72,19 @@ public final class MyTravelsPage {
     return this;
   }
 
-  @Step("Проверить ARIA-снимок списка посещённых стран, открытого счётчиком {label}")
-  public MyTravelsPage checkThatCountriesAriaSnapshot(String label) {
-    Locator counter = main.getByRole(AriaRole.BUTTON).filter(new Locator.FilterOptions().setHasText(label));
+  @Step("Проверить, что счётчик {countries} посещённых стран открывает список диалогом Photos per country")
+  public MyTravelsPage checkThatCountriesAriaSnapshot(int countries) {
+    Locator counter = main.getByRole(AriaRole.BUTTON).filter(
+        new Locator.FilterOptions().setHasText(Pattern.compile("^" + visited(countries) + "$"))
+    );
     assertAll(
-        "Счётчик " + label + " не открывает список стран диалогом Photos per country",
+        "Счётчик " + visited(countries) + " не открывает список стран диалогом Photos per country",
         () -> assertThat(countries()).matchesAriaSnapshot("""
             - dialog "Photos per country":
               - heading "Photos per country" [level=6]
               - list
             """),
-        () -> assertThat(counter).matchesAriaSnapshot("""
-            - button [expanded]: "%s"
-            """.formatted(label)),
+        () -> assertThat(counter).hasAttribute("aria-expanded", "true"),
         () -> assertThat(counter).hasAttribute("aria-haspopup", "dialog")
     );
     return this;
@@ -147,7 +147,7 @@ public final class MyTravelsPage {
     assertAll(
         "Лента My Travels не показывает " + photos + " фото со счётчиком посещённых стран " + countries,
         () -> assertThat(main.getByRole(AriaRole.ARTICLE)).hasCount(photos),
-        () -> assertThat(button(countries + (countries == 1 ? " country" : " countries") + " visited")).isVisible()
+        () -> assertThat(button(visited(countries))).isVisible()
     );
     return this;
   }
@@ -205,6 +205,10 @@ public final class MyTravelsPage {
   @Step("Выйти из приложения")
   public WelcomePage logout() {
     return header.clickLogout();
+  }
+
+  private String visited(int countries) {
+    return countries + (countries == 1 ? " country" : " countries") + " visited";
   }
 
   private Locator countries() {
