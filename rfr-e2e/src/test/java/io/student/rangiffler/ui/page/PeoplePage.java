@@ -9,6 +9,11 @@ import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.ui.component.PeopleTable;
 import io.student.rangiffler.ui.component.Snackbar;
 
+import java.util.Arrays;
+import java.util.stream.Collectors;
+
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+
 public final class PeoplePage {
 
   public static final String URL = TestConfig.frontUrl() + "/people";
@@ -52,6 +57,22 @@ public final class PeoplePage {
   @Step("Открыть вкладку {peopleTab}")
   public PeoplePage openTab(PeopleTab peopleTab) {
     tabs.getByRole(AriaRole.TAB, new Locator.GetByRoleOptions().setName(peopleTab.toString()).setExact(true)).click();
+    return this;
+  }
+
+  @Step("Проверить ARIA-снимок вкладок People: открыта вкладка {selected}, и панель названа по ней")
+  public PeoplePage checkThatTabsAriaSnapshot(PeopleTab selected) {
+    assertThat(page.getByRole(AriaRole.MAIN)).matchesAriaSnapshot("""
+        - tablist "People tabs":
+          - /children: deep-equal
+        %s
+        - tabpanel "%s"
+        """.formatted(
+        Arrays.stream(PeopleTab.values())
+            .map(tab -> "  - tab \"%s\"%s".formatted(tab, tab == selected ? " [selected]" : ""))
+            .collect(Collectors.joining("\n")),
+        selected
+    ));
     return this;
   }
 

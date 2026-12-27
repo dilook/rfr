@@ -56,6 +56,13 @@ public class IncomeInvitationsTabTest {
         .checkThatAriaSnapshot("Russian Federation", FriendStatus.INVITATION_RECEIVED);
   }
 
+  @Test
+  @DisplayName("Открытая панель Income invitations названа по своей вкладке")
+  void tabsNameOpenPanel(Page page, @User TestUser user) {
+    openIncomeInvitations(user, page)
+        .checkThatTabsAriaSnapshot(PeopleTab.INCOME_INVITATIONS);
+  }
+
   private static List<String> usernames(List<TestUser> users) {
     return users.stream().map(TestUser::username).toList();
   }
